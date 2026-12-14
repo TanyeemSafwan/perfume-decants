@@ -15,7 +15,7 @@ const family = computed(() => scentFamily(props.product.notes))
   <NuxtLink :to="`/perfumes/${product.slug}`" class="group block min-w-0">
     <PerfumeArt
       class="aspect-[4/5] rounded-card [&_.vial]:transition-transform [&_.vial]:duration-300 motion-safe:group-hover:[&_.vial]:-translate-y-2"
-      :brand="product.brand" :name="product.name" :family="family" :photo="realPhoto(product)"
+      :brand="product.brand" :name="product.name" :family="family" :photo="mainPhoto(product)"
     />
     <div class="mt-3 flex flex-col gap-x-3 sm:flex-row sm:items-start sm:justify-between">
       <div class="min-w-0">

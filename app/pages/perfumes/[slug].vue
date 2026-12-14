@@ -71,7 +71,7 @@ useHead(() => ({
     </nav>
 
     <div class="grid md:grid-cols-2 gap-10">
-      <ImageGallery v-if="realPhoto(product)" :images="product.images" :alt="product.name" />
+      <ImageGallery v-if="mainPhoto(product)" :images="product.images" :alt="product.name" />
       <PerfumeArt
         v-else class="aspect-[4/5] self-start rounded-card md:sticky md:top-20"
         :brand="product.brand" :name="product.name" :family="family" :ml="selectedVariant?.sizeMl" :fill="fill"

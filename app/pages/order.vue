@@ -85,7 +85,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="max-w-2xl mx-auto px-4 pb-32">
+  <div class="mx-auto max-w-6xl px-4 pb-32 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10 lg:pb-16">
+    <div class="min-w-0">
     <div class="border-b border-line py-7 sm:py-10">
       <h1 class="font-display text-4xl leading-none sm:text-5xl">Quick order</h1>
       <p class="mt-3 text-sm text-mute">Tap a size to add it. Cash on Delivery, we call to confirm, 2–4 days delivery.</p>
@@ -129,13 +130,10 @@ useSeoMeta({
       <h2 class="font-display text-xl text-paper mb-1">Your Details</h2>
       <p class="text-xs text-mute mb-5">No account needed. We'll call to confirm before shipping.</p>
 
-      <div v-if="cart.isEmpty" class="text-sm text-mute border border-line p-4 text-center mb-5">
-        Select at least one size above to continue.
-      </div>
-
       <form class="space-y-6" @submit.prevent="placeOrder">
         <input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
         <OrderFormFields v-model="form" />
+        <OrderSummary class="lg:hidden" :district="form.district" editable />
         <p v-if="submitError" class="text-sm text-danger">{{ submitError }}</p>
         <AppButton type="submit" size="lg" block :loading="submitting" :disabled="!canSubmit">
           Confirm Order · Cash on Delivery
@@ -143,6 +141,17 @@ useSeoMeta({
       </form>
     </div>
 
-    <QuickTray @confirm="scrollToForm" />
+    </div>
+
+    <aside class="hidden lg:block">
+      <!-- Scrolls on its own when the order is longer than the screen. -->
+      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto py-7">
+        <OrderSummary :district="form.district" editable>
+          <AppButton block size="lg" @click="scrollToForm">Enter delivery details</AppButton>
+        </OrderSummary>
+      </div>
+    </aside>
+
+    <ClientOnly><QuickTray class="lg:!hidden" @confirm="scrollToForm" /></ClientOnly>
   </div>
 </template>

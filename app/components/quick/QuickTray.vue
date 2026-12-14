@@ -2,7 +2,6 @@
 const cart = useCartStore()
 const { formatMoney } = useMoney()
 const emit = defineEmits<{ confirm: [] }>()
-defineProps<{ label?: string }>()
 </script>
 
 <template>
@@ -22,7 +21,7 @@ defineProps<{ label?: string }>()
       <p class="text-gold font-medium">{{ formatMoney(cart.subtotal) }}</p>
     </div>
     <AppButton size="lg" @click="emit('confirm')">
-      {{ label || 'Confirm order' }}
+      Confirm order
     </AppButton>
   </div>
 </template>

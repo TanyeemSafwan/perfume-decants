@@ -41,7 +41,7 @@ const rowSelected = computed(() => props.product.variants.some((v: any) => qtyFo
       <button class="shrink-0" :aria-label="`Details for ${product.name}`" :aria-expanded="expanded" @click="expanded = !expanded">
         <PerfumeArt
           class="h-20 w-14 rounded-card" compact
-          :brand="product.brand" :name="product.name" :family="scentFamily(product.notes)" :photo="realPhoto(product)"
+          :brand="product.brand" :name="product.name" :family="scentFamily(product.notes)" :photo="mainPhoto(product)"
         />
       </button>
 

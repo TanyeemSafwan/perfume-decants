@@ -13,7 +13,7 @@ const { formatMoney } = useMoney()
     </div>
     <ul v-else class="divide-y divide-line">
       <li v-for="line in cart.lines" :key="line.productId + line.variantId" class="flex gap-3 p-4">
-        <PerfumeArt class="h-20 w-14 shrink-0 rounded-card" compact :name="line.name" :brand="line.brand" :family="line.family" :photo="realPhoto({ image: { url: line.imageUrl } })" />
+        <PerfumeArt class="h-20 w-14 shrink-0 rounded-card" compact :name="line.name" :brand="line.brand" :family="line.family" :photo="mainPhoto({ image: { url: line.imageUrl } })" />
         <div class="grow min-w-0">
           <p class="text-sm text-paper truncate">{{ line.name }}</p>
           <p class="text-xs text-mute">{{ line.brand }} · {{ line.sizeMl }}ml</p>

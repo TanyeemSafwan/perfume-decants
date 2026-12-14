@@ -6,7 +6,7 @@ export function useAddToBag() {
     slug: product.slug,
     name: product.name,
     brand: product.brand,
-    imageUrl: realPhoto(product),
+    imageUrl: mainPhoto(product),
     family: scentFamily(product.notes),
     sizeMl: variant.sizeMl,
     unitPrice: variant.price,

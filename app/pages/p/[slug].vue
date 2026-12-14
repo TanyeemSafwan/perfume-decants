@@ -10,7 +10,7 @@ const PAGES: Record<string, { title: string; body: string }> = {
   },
   faq: {
     title: 'Frequently Asked Questions',
-    body: `Are these decants authentic?\nYes — every decant is poured from an authentic, retail-purchased bottle. We never sell clones or first-copies.\n\nHow do I pay?\nCash on Delivery only for now. You pay the courier when your order arrives.\n\nHow long does delivery take?\nTypically 2-4 business days depending on your location.\n\nCan I return a decant?\nSee our Returns Policy page — opened/used decants cannot be returned, but we'll make it right if your order arrives wrong or damaged.\n\nHow do I track my order?\nUse the tracking ID shown on your order confirmation page at our Track Order page.`,
+    body: faqs.map((f) => `${f.q}\n${f.a}`).join('\n\n'),
   },
   returns: {
     title: 'Returns Policy',

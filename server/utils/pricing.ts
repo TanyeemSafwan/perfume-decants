@@ -1,4 +1,5 @@
 import type { OrderItemInput, Address } from '#shared/schemas/order'
+import { shippingFeeFor } from '#shared/utils/shipping'
 import type { ProductDoc } from './db'
 import { getCollections, ObjectId } from './db'
 import { getSettings } from './settings'
@@ -97,12 +98,7 @@ export async function priceOrder(
     )
   }
 
-  let shippingFee = settings.defaultShippingFee
-  const tier = settings.shippingTiers.find((t) => t.districts.includes(shipping.district))
-  if (tier) shippingFee = tier.fee
-  if (settings.freeShippingThreshold !== null && subtotal >= settings.freeShippingThreshold) {
-    shippingFee = 0
-  }
+  const shippingFee = shippingFeeFor(settings, subtotal, shipping.district)
 
   const discount = 0 // no promo codes in v1
   const total = subtotal + shippingFee - discount

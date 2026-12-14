@@ -16,10 +16,7 @@ export function scentFamily(notes?: { top?: string[]; heart?: string[]; base?: s
   return 'fresh'
 }
 
-/** The shop's own photo, if it has one. The seeded stock pictures show other bottles, so they don't count. */
-export function realPhoto(product: any): string | undefined {
-  const images = product?.images ?? (product?.image ? [product.image] : [])
-  return images.find(
-    (i: any) => i?.url && !i.publicId?.startsWith('demo/') && !i.url.includes('images.unsplash.com'),
-  )?.url
+/** A product's first picture, from either the full product or the quick-order row. */
+export function mainPhoto(product: any): string | undefined {
+  return (product?.images?.[0] ?? product?.image)?.url
 }

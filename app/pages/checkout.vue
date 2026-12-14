@@ -3,7 +3,6 @@ definePageMeta({ layout: 'minimal' })
 
 const cart = useCartStore()
 const router = useRouter()
-const { formatMoney } = useMoney()
 const { submit, submitting, submitError } = useOrderSubmit()
 
 if (cart.isEmpty) {
@@ -36,7 +35,7 @@ async function placeOrder() {
 </script>
 
 <template>
-  <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
     <h1 class="font-display text-3xl text-paper mb-2">Checkout</h1>
     <p class="text-sm text-mute mb-8">Cash on Delivery — pay when your decants arrive.</p>
 
@@ -46,23 +45,8 @@ async function placeOrder() {
     </div>
 
     <template v-else>
-      <!-- Order summary -->
-      <div class="border border-line mb-8">
-        <ul class="divide-y divide-line">
-          <li v-for="line in cart.lines" :key="line.productId + line.variantId" class="flex items-center gap-3 p-3">
-            <PerfumeArt class="h-16 w-11 shrink-0 rounded-card" compact :name="line.name" :brand="line.brand" :family="line.family" :photo="realPhoto({ image: { url: line.imageUrl } })" />
-            <div class="grow min-w-0 text-sm">
-              <p class="text-paper truncate">{{ line.name }} <span class="text-mute">× {{ line.qty }}</span></p>
-              <p class="text-xs text-mute">{{ line.sizeMl }}ml</p>
-            </div>
-            <PriceTag :poisha="line.unitPrice * line.qty" size="sm" />
-          </li>
-        </ul>
-        <div class="flex items-center justify-between p-3 bg-surface">
-          <span class="text-sm text-mute">Subtotal</span>
-          <span class="text-paper">{{ formatMoney(cart.subtotal) }}</span>
-        </div>
-      </div>
+      <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <OrderSummary class="lg:sticky lg:top-6 lg:order-last" :district="form.district" />
 
       <form class="space-y-6" @submit.prevent="placeOrder">
         <!-- Honeypot: invisible to real users, a filled value flags a bot -->
@@ -75,8 +59,8 @@ async function placeOrder() {
         <AppButton type="submit" size="lg" block :loading="submitting" :disabled="!canSubmit">
           Place Order · Cash on Delivery
         </AppButton>
-        <p class="text-xs text-mute text-center">Shipping fee is added based on your district and shown on the receipt.</p>
       </form>
+      </div>
     </template>
   </div>
 </template>
