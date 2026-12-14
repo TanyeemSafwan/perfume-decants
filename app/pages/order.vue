@@ -14,6 +14,7 @@ const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig().public
 const cart = useCartStore()
+const addToBag = useAddToBag()
 const { submit, submitting, submitError } = useOrderSubmit()
 
 const { data, pending } = await useFetch('/api/products/quick-list')
@@ -69,11 +70,7 @@ onMounted(() => {
       ? product.variants.find((v: any) => v.sizeMl === sizeParam)
       : product.variants[0]
     if (variant) {
-      cart.add({
-        productId: product.id, variantId: variant.id, slug: product.slug,
-        name: product.name, brand: product.brand, imageUrl: product.image?.url,
-        sizeMl: variant.sizeMl, unitPrice: variant.price,
-      })
+      addToBag(product, variant)
     }
     nextTick(() => {
       document.getElementById(`product-${product.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -89,11 +86,9 @@ useSeoMeta({
 
 <template>
   <div class="max-w-2xl mx-auto px-4 pb-32">
-    <!-- Compact hero -->
-    <div class="py-6 sm:py-8 text-center border-b border-line">
-      <p class="text-xs text-gold mb-1.5">Quick Order</p>
-      <h1 class="font-display text-2xl sm:text-3xl text-paper mb-1.5">Pick your decants, order in one go</h1>
-      <p class="text-xs sm:text-sm text-mute">Cash on Delivery · We call to confirm · 2–4 days delivery</p>
+    <div class="border-b border-line py-7 sm:py-10">
+      <h1 class="font-display text-4xl leading-none sm:text-5xl">Quick order</h1>
+      <p class="mt-3 text-sm text-mute">Tap a size to add it. Cash on Delivery, we call to confirm, 2–4 days delivery.</p>
     </div>
 
     <!-- Search + brand filter -->

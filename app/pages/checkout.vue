@@ -50,7 +50,7 @@ async function placeOrder() {
       <div class="border border-line mb-8">
         <ul class="divide-y divide-line">
           <li v-for="line in cart.lines" :key="line.productId + line.variantId" class="flex items-center gap-3 p-3">
-            <img v-if="line.imageUrl" :src="line.imageUrl" :alt="line.name" class="size-12 object-cover bg-surface-raised shrink-0">
+            <PerfumeArt class="h-16 w-11 shrink-0 rounded-card" compact :name="line.name" :brand="line.brand" :family="line.family" :photo="realPhoto({ image: { url: line.imageUrl } })" />
             <div class="grow min-w-0 text-sm">
               <p class="text-paper truncate">{{ line.name }} <span class="text-mute">× {{ line.qty }}</span></p>
               <p class="text-xs text-mute">{{ line.sizeMl }}ml</p>

@@ -27,7 +27,7 @@ useSeoMeta({ title: 'All Perfumes', description: 'Browse our full range of authe
 
 <template>
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-    <h1 class="font-display text-3xl sm:text-4xl text-paper mb-6">All Perfumes</h1>
+    <h1 class="font-display text-4xl leading-none sm:text-6xl mb-8">All perfumes</h1>
 
     <!-- Search + filter trigger -->
     <div class="flex gap-3 mb-6">

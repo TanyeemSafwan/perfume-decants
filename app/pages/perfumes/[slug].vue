@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
-const cart = useCartStore()
+const addToBag = useAddToBag()
 const { open: openCart } = useCartSheetState()
 const { formatMoney } = useMoney()
 
@@ -18,20 +18,17 @@ const selectedVariantId = ref<string | null>(
 const qty = ref(1)
 const added = ref(false)
 
+const family = computed(() => scentFamily(product.value.notes))
+const fill = computed(() => {
+  const largest = Math.max(...product.value.variants.map((v: any) => v.sizeMl))
+  return 0.52 + 0.42 * ((selectedVariant.value?.sizeMl ?? largest) / largest)
+})
+
 const selectedVariant = computed(() => product.value.variants.find((v: any) => v.id === selectedVariantId.value))
 
 function addToCart() {
   if (!selectedVariant.value) return
-  cart.add({
-    productId: product.value.id,
-    variantId: selectedVariant.value.id,
-    slug: product.value.slug,
-    name: product.value.name,
-    brand: product.value.brand,
-    imageUrl: product.value.images[0]?.url,
-    sizeMl: selectedVariant.value.sizeMl,
-    unitPrice: selectedVariant.value.price,
-  }, qty.value)
+  addToBag(product.value, selectedVariant.value, qty.value)
   added.value = true
   setTimeout(() => { added.value = false }, 1500)
 }
@@ -74,15 +71,19 @@ useHead(() => ({
     </nav>
 
     <div class="grid md:grid-cols-2 gap-10">
-      <ImageGallery :images="product.images" :alt="product.name" />
+      <ImageGallery v-if="realPhoto(product)" :images="product.images" :alt="product.name" />
+      <PerfumeArt
+        v-else class="aspect-[4/5] self-start rounded-card md:sticky md:top-20"
+        :brand="product.brand" :name="product.name" :family="family" :ml="selectedVariant?.sizeMl" :fill="fill"
+      />
 
       <div>
-        <p class="text-xs text-gold mb-2">{{ product.brand }} · {{ product.concentration }}</p>
-        <h1 class="font-display text-3xl sm:text-4xl text-paper mb-3">{{ product.name }}</h1>
+        <p class="text-sm text-mute mb-2">{{ product.brand }} · {{ product.concentration }} · {{ families[family].label }}</p>
+        <h1 class="font-display text-4xl leading-none sm:text-6xl mb-4">{{ product.name }}</h1>
         <p class="text-sm text-mute mb-6">{{ product.shortDescription }}</p>
 
         <div class="mb-6">
-          <p class="text-xs text-mute-strong mb-2">Select Size</p>
+          <p class="text-xs text-mute-strong mb-2">Size</p>
           <SizeSelector v-model="selectedVariantId" :variants="product.variants" />
         </div>
 
@@ -93,7 +94,7 @@ useHead(() => ({
 
         <AppButton size="lg" block class="hidden sm:flex" :disabled="!selectedVariant" @click="addToCart">
           <Icon :name="added ? 'lucide:check' : 'lucide:shopping-bag'" class="size-4" />
-          {{ added ? 'Added to Bag' : 'Add to Bag' }}
+          {{ added ? 'Added to bag' : 'Add to bag' }}
         </AppButton>
 
         <div class="grid grid-cols-2 gap-3 mt-4 text-xs text-mute">
@@ -112,7 +113,7 @@ useHead(() => ({
         </div>
 
         <div class="mt-8 pt-8 border-t border-line">
-          <p class="text-xs text-mute-strong mb-4">Fragrance Notes</p>
+          <p class="text-xs text-mute-strong mb-4">Notes</p>
           <NotesPyramid :notes="product.notes" />
         </div>
 
@@ -137,7 +138,7 @@ useHead(() => ({
       </div>
       <AppButton :disabled="!selectedVariant" @click="addToCart">
         <Icon :name="added ? 'lucide:check' : 'lucide:shopping-bag'" class="size-4" />
-        {{ added ? 'Added' : 'Add to Bag' }}
+        {{ added ? 'Added' : 'Add to bag' }}
       </AppButton>
     </div>
   </div>

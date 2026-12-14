@@ -1,33 +1,31 @@
 @import "tailwindcss";
 
 /*
-  Editorial product design system — warm off-white ground, one green accent
-  from nowhere but the brand, Instrument Serif over Instrument Sans. Every
-  component in this app pulls from these tokens, so a re-theme later is an
-  edit here, not a component-by-component rewrite.
+  Decant-label design: white ground and black ink, with colour coming from each
+  perfume's scent family (app/utils/scent.ts). Small corners, like printed labels.
 */
 @theme {
-  --color-ink: #0a0a0a;
-  --color-bg: #f8f8f8;
-  --color-surface: #eeeeee;
-  --color-surface-raised: #e4e4e1;
-  --color-line: #0a0a0a1f;
-  --color-line-strong: #0a0a0a33;
-  --color-mute: #6a6a6a;
-  --color-mute-strong: #4a4a4a;
-  --color-paper: #0a0a0a;
-  --color-gold: #1f6b3a;
-  --color-gold-soft: #2d7a47;
+  --color-ink: #141312;
+  --color-bg: #ffffff;
+  --color-surface: #f4f3f0;
+  --color-surface-raised: #e9e7e2;
+  --color-line: #1413121f;
+  --color-line-strong: #14131240;
+  --color-mute: #66645f;
+  --color-mute-strong: #3f3d39;
+  --color-paper: #141312;
+  --color-gold: #141312;
+  --color-gold-soft: #383632;
   --color-danger: #b3291f;
-  --color-success: #1f6b3a;
+  --color-success: #1d6b45;
   --color-inverse: #0a0a0a;
   --color-inverse-surface: #171717;
 
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 12px;
-  --radius-btn: 8px;
+  --radius-card: 4px;
+  --radius-btn: 4px;
 }
 
 html {
@@ -64,8 +62,12 @@ body {
   }
 }
 
-.font-display {
-  font-family: var(--font-display);
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
 }
 
 /* Safe-area padding helper for sticky bottom bars on iPhone. */

@@ -9,6 +9,7 @@ export interface CartLine {
   name: string
   brand: string
   imageUrl?: string
+  family?: string
   sizeMl: number
   unitPrice: number
 }

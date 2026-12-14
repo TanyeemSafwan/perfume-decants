@@ -26,7 +26,7 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'en' },
       meta: [
-        { name: 'theme-color', content: '#f8f8f8' },
+        { name: 'theme-color', content: '#ffffff' },
       ],
     },
   },
@@ -53,10 +53,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { swr: 600 },
-    '/order': { swr: 300 },
-    '/perfumes': { swr: 300 },
-    '/perfumes/**': { swr: 300 },
     '/p/**': { prerender: true },
     '/cart': { ssr: false },
     '/checkout': { ssr: false },
@@ -67,6 +63,16 @@ export default defineNuxtConfig({
       ssr: false,
       robots: false,
       headers: { 'X-Robots-Tag': 'noindex, nofollow, noarchive' },
+    },
+  },
+
+  // Page caching is for the live site only: in development it keeps serving the page as it was before your last edit.
+  $production: {
+    routeRules: {
+      '/': { swr: 600 },
+      '/order': { swr: 300 },
+      '/perfumes': { swr: 300 },
+      '/perfumes/**': { swr: 300 },
     },
   },
 
@@ -85,7 +91,7 @@ export default defineNuxtConfig({
 
   fonts: {
     defaults: {
-      weights: [400, 500, 600],
+      weights: [400, 500, 600, 700, 800],
     },
   },
 

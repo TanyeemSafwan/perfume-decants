@@ -7,11 +7,15 @@
  */
 const props = defineProps<{ product: any }>()
 const cart = useCartStore()
+const addToBag = useAddToBag()
 const expanded = ref(false)
+// The saved bag only exists in the browser; reading it before mount would not match the server's HTML.
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
 const { formatMoney } = useMoney()
 
 function qtyFor(variantId: string) {
-  return cart.findLine(props.product.id, variantId)?.qty || 0
+  return mounted.value ? cart.findLine(props.product.id, variantId)?.qty || 0 : 0
 }
 
 function toggleVariant(variant: any) {
@@ -19,16 +23,7 @@ function toggleVariant(variant: any) {
   if (current > 0) {
     cart.setQty(props.product.id, variant.id, current + 1)
   } else {
-    cart.add({
-      productId: props.product.id,
-      variantId: variant.id,
-      slug: props.product.slug,
-      name: props.product.name,
-      brand: props.product.brand,
-      imageUrl: props.product.image?.url,
-      sizeMl: variant.sizeMl,
-      unitPrice: variant.price,
-    })
+    addToBag(props.product, variant)
   }
 }
 
@@ -43,15 +38,11 @@ const rowSelected = computed(() => props.product.variants.some((v: any) => qtyFo
 <template>
   <div class="border-b border-line/60 py-3 px-1" :class="rowSelected ? 'bg-gold/[0.04]' : ''">
     <div class="flex gap-3 items-start">
-      <button class="shrink-0" @click="expanded = !expanded">
-        <img
-          v-if="product.image"
-          :src="product.image.url" :alt="product.name"
-          class="size-14 sm:size-16 rounded-btn object-cover bg-surface-raised"
-        >
-        <div v-else class="size-14 sm:size-16 bg-surface-raised flex items-center justify-center">
-          <Icon name="lucide:flask-conical" class="size-5 text-mute" />
-        </div>
+      <button class="shrink-0" :aria-label="`Details for ${product.name}`" :aria-expanded="expanded" @click="expanded = !expanded">
+        <PerfumeArt
+          class="h-20 w-14 rounded-card" compact
+          :brand="product.brand" :name="product.name" :family="scentFamily(product.notes)" :photo="realPhoto(product)"
+        />
       </button>
 
       <div class="grow min-w-0">

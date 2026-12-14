@@ -5,7 +5,7 @@ const { formatMoney } = useMoney()
 
 <template>
   <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
-    <h1 class="font-display text-3xl text-paper mb-8">Your Bag</h1>
+    <h1 class="font-display text-3xl text-paper mb-8">Your bag</h1>
 
     <div v-if="cart.isEmpty" class="text-center py-20">
       <Icon name="lucide:shopping-bag" class="size-12 mx-auto mb-4 text-mute opacity-40" />
@@ -16,7 +16,7 @@ const { formatMoney } = useMoney()
     <div v-else>
       <ul class="divide-y divide-line border-y border-line mb-6">
         <li v-for="line in cart.lines" :key="line.productId + line.variantId" class="flex gap-4 py-5">
-          <img v-if="line.imageUrl" :src="line.imageUrl" :alt="line.name" class="size-20 object-cover shrink-0 bg-surface-raised">
+          <PerfumeArt class="h-24 w-16 shrink-0 rounded-card" compact :name="line.name" :brand="line.brand" :family="line.family" :photo="realPhoto({ image: { url: line.imageUrl } })" />
           <div class="grow min-w-0">
             <p class="text-paper">{{ line.name }}</p>
             <p class="text-xs text-mute mb-3">{{ line.brand }} · {{ line.sizeMl }}ml</p>

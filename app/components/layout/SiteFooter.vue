@@ -1,37 +1,28 @@
 <script setup lang="ts">
 const config = useRuntimeConfig().public
 const year = new Date().getFullYear()
+
+const links = [
+  { label: 'All perfumes', to: '/perfumes' },
+  { label: 'Quick order', to: '/order' },
+  { label: 'Track an order', to: '/track' },
+  { label: 'About us', to: '/p/about' },
+  { label: 'FAQ', to: '/p/faq' },
+  { label: 'Returns', to: '/p/returns' },
+  { label: 'Privacy', to: '/p/privacy' },
+  { label: 'Contact', to: '/p/contact' },
+]
 </script>
 
 <template>
-  <footer class="mt-auto border-t border-line bg-surface">
-    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
-      <div>
-        <p class="font-display text-2xl">{{ config.storeName }}</p>
-        <p class="mt-3 max-w-xs text-sm text-mute">Authentic perfume decants, measured by the ml. Cash on Delivery across Bangladesh.</p>
-        <a :href="`tel:${config.storePhone}`" class="mt-4 inline-block text-sm hover:text-gold">{{ config.storePhone }}</a>
-      </div>
-      <div>
-        <h2 class="text-sm font-semibold">Shop</h2>
-        <ul class="mt-3 space-y-2 text-sm text-mute-strong">
-          <li><NuxtLink to="/perfumes" class="hover:text-ink">All perfumes</NuxtLink></li>
-          <li><NuxtLink to="/order" class="hover:text-ink">Quick order</NuxtLink></li>
-          <li><NuxtLink to="/track" class="hover:text-ink">Track an order</NuxtLink></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="text-sm font-semibold">Help</h2>
-        <ul class="mt-3 space-y-2 text-sm text-mute-strong">
-          <li><NuxtLink to="/p/about" class="hover:text-ink">About us</NuxtLink></li>
-          <li><NuxtLink to="/p/faq" class="hover:text-ink">FAQ</NuxtLink></li>
-          <li><NuxtLink to="/p/returns" class="hover:text-ink">Returns policy</NuxtLink></li>
-          <li><NuxtLink to="/p/privacy" class="hover:text-ink">Privacy policy</NuxtLink></li>
-          <li><NuxtLink to="/p/contact" class="hover:text-ink">Contact</NuxtLink></li>
-        </ul>
-      </div>
-    </div>
-    <div class="mx-auto max-w-6xl border-t border-line px-4 py-5 pb-24 text-xs text-mute sm:px-6 sm:pb-5">
-      <p>&copy; {{ year }} {{ config.storeName }} · Photos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener" class="underline">Wikimedia Commons</a> (bottle by Santeri Viinamäki, CC BY-SA 4.0)</p>
+  <footer class="mt-auto bg-ink text-white">
+    <div class="mx-auto max-w-6xl px-4 pb-28 pt-14 sm:px-6">
+      <p class="font-display text-[13vw] font-extrabold leading-[0.9] lg:text-[8.5rem]">{{ config.storeName }}</p>
+      <nav class="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/20 pt-6 text-sm" aria-label="Footer">
+        <NuxtLink v-for="l in links" :key="l.to" :to="l.to" class="text-white/80 hover:text-white">{{ l.label }}</NuxtLink>
+        <a :href="`tel:${config.storePhone}`" class="text-white/80 hover:text-white">{{ config.storePhone }}</a>
+      </nav>
+      <p class="mt-6 pr-20 text-xs text-white/50 sm:pr-0">&copy; {{ year }} {{ config.storeName }}. Cash on Delivery across Bangladesh.</p>
     </div>
   </footer>
 </template>
