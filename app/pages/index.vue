@@ -109,7 +109,7 @@ useSeoMeta({
     <section class="bg-surface">
       <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 md:grid-cols-2 md:gap-16">
         <img
-          src="/assets/photos/img/photo-f203365015-960.jpg" alt="A dropper filling a small amber bottle by hand" loading="lazy"
+          :src="unsplash('1624824022425-c40966b056da', 1200)" alt="A man's hand holding a black perfume bottle" loading="lazy"
           class="aspect-[4/5] w-full rounded-card object-cover md:aspect-square"
         >
         <div>

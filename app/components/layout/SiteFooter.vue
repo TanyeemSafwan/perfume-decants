@@ -30,7 +30,7 @@ const columns = [
     <div class="border-t border-white/15">
       <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 pb-28 pt-5 text-xs text-white/50 sm:flex-row sm:justify-between sm:px-6 sm:pb-5 sm:pr-24">
         <p>&copy; {{ year }} {{ config.storeName }}</p>
-        <p>Photos: Unsplash, and Shixart1985 via Wikimedia Commons (CC BY 2.0)</p>
+        <p>Photos: Unsplash</p>
       </div>
     </div>
   </footer>
