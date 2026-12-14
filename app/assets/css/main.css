@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/*
+  Editorial product design system — warm off-white ground, one green accent
+  from nowhere but the brand, Instrument Serif over Instrument Sans. Every
+  component in this app pulls from these tokens, so a re-theme later is an
+  edit here, not a component-by-component rewrite.
+*/
+@theme {
+  --color-ink: #0a0a0a;
+  --color-bg: #f8f8f8;
+  --color-surface: #eeeeee;
+  --color-surface-raised: #e4e4e1;
+  --color-line: #0a0a0a1f;
+  --color-line-strong: #0a0a0a33;
+  --color-mute: #6a6a6a;
+  --color-mute-strong: #4a4a4a;
+  --color-paper: #0a0a0a;
+  --color-gold: #1f6b3a;
+  --color-gold-soft: #2d7a47;
+  --color-danger: #b3291f;
+  --color-success: #1f6b3a;
+  --color-inverse: #0a0a0a;
+  --color-inverse-surface: #171717;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 12px;
+  --radius-btn: 8px;
+}
+
+html {
+  background-color: var(--color-bg);
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--color-gold);
+  color: #ffffff;
+}
+
+/* 2px focus ring in the accent, as the house motion system specifies. */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Respect reduced-motion for every transition in the app. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Safe-area padding helper for sticky bottom bars on iPhone. */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 16px minimum on form inputs — anything smaller triggers iOS Safari zoom-on-focus. */
+input, select, textarea {
+  font-size: 16px;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

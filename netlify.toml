@@ -1,0 +1,15 @@
+[build]
+  command = "npm run build"
+  publish = ".output/public"
+
+[dev]
+  command = "npm run dev"
+  targetPort = 3000
+
+[functions]
+  node_bundler = "esbuild"
+
+# Nuxt's Netlify preset handles routing/functions automatically; this file mainly
+# locks the build command and reminds you to set required env vars in the Netlify UI:
+# MONGODB_URI, MONGODB_DB_NAME, ADMIN_SESSION_PASSWORD, CUSTOMER_SESSION_PASSWORD,
+# ADMIN_PANEL_PATH, CLOUDINARY_*, META_*, NUXT_PUBLIC_*

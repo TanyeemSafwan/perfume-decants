@@ -1,0 +1,34 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f52221802-1280.jpg",
+   "files": [
+    "photo-f52221802-500.jpg",
+    "photo-f52221802-960.jpg",
+    "photo-f52221802-1280.jpg"
+   ],
+   "id": "f52221802",
+   "alt": "Perfume glass bottle",
+   "by": "Santeri Viinamäki",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Perfume_glass_bottle.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f203365015-960.jpg",
+   "files": [
+    "photo-f203365015-500.jpg",
+    "photo-f203365015-960.jpg"
+   ],
+   "id": "f203365015",
+   "alt": "Person uses a glass dropper to dispense liquid from an amber bottle in a kitchen",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Person_uses_a_glass_dropper_to_dispense_liquid_from_an_amber_bottle_in_a_kitchen.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}
