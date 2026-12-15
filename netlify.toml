@@ -5,6 +5,11 @@
 [build.environment]
   NODE_VERSION = "22"
 
+  # The shop's settings (database address, session passwords, photo keys) are built into the server code
+  # in this folder, which no visitor can download. Netlify's scanner would flag them there every time.
+  # Everything visitors can download (dist) and the repository stay scanned.
+  SECRETS_SCAN_OMIT_PATHS = ".netlify/functions-internal/**,.netlify/functions-internal"
+
 [dev]
   command = "npm run dev"
   targetPort = 3000
