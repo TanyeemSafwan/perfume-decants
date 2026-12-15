@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto'
  * avoiding the function payload-size limit entirely. This endpoint returns
  * only a signature, never the API secret itself.
  */
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const config = useRuntimeConfig()
   if (!config.cloudinaryCloudName || !config.cloudinaryApiKey || !config.cloudinaryApiSecret) {
     throw createError({

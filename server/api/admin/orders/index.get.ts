@@ -10,6 +10,7 @@ import { buildOrderMatch, orderSortStage } from '~~/server/utils/order-query'
  * server/utils/order-query.ts for the $match builder shared with CSV export.
  */
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const query = getQuery(event)
   const filters = orderFiltersSchema.parse(query)
   const { orders } = await getCollections()

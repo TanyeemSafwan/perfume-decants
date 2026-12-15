@@ -4,6 +4,7 @@ import { toDisplayTaka } from '#shared/utils/money'
 
 /** CSV export of exactly the current filtered set (no pagination applied). */
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const query = getQuery(event)
   // Validate the filter fields normally (pageSize/page are capped there but
   // unused below — export always pulls the full matched set, capped at 10000
@@ -52,7 +53,9 @@ export default defineEventHandler(async (event) => {
 })
 
 function csvEscape(value: unknown): string {
-  const s = String(value ?? '')
+  let s = String(value ?? '')
+  // Customers type these values: stop a spreadsheet from running one as a formula. Plain numbers stay as they are.
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+(\.\d+)?$/.test(s)) s = `'${s}`
   if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`
   return s
 }

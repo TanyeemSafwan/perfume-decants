@@ -1,6 +1,7 @@
 import { productUpdateSchema } from '#shared/schemas/product'
 
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const id = getRouterParam(event, 'id')!
   const body = await readValidatedBody(event, productUpdateSchema.parse)
   const { products } = await getCollections()

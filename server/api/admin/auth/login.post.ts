@@ -18,13 +18,17 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const ok = await verifyPassword(body.password, admin?.passwordHash ?? DUMMY_HASH)
+  // The old setup default is written in this public repository, so the live site never accepts it.
+  const isPublicDefault = !import.meta.dev && body.password === 'change-this-password'
+  const ok = (await verifyPassword(body.password, admin?.passwordHash ?? DUMMY_HASH)) && !isPublicDefault
 
   if (!admin || !ok) {
     if (admin) {
-      const failedAttempts = admin.failedAttempts + 1
-      const lockedUntil = failedAttempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCK_MS) : null
-      await admins.updateOne({ _id: admin._id }, { $set: { failedAttempts, lockedUntil } })
+      // Counted inside the database, so guesses sent at the same moment are all counted.
+      await admins.updateOne({ _id: admin._id }, [
+        { $set: { failedAttempts: { $add: ['$failedAttempts', 1] } } },
+        { $set: { lockedUntil: { $cond: [{ $gte: ['$failedAttempts', MAX_ATTEMPTS] }, new Date(Date.now() + LOCK_MS), null] } } },
+      ])
     }
     throw createError({ statusCode: 401, statusMessage: 'Incorrect email or password' })
   }

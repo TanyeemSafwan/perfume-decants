@@ -1,6 +1,7 @@
 import { collectionSchema } from '#shared/schemas/collection'
 
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const body = await readValidatedBody(event, collectionSchema.parse)
   const { collections } = await getCollections()
 

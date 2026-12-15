@@ -7,6 +7,7 @@ const bodySchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const body = await readValidatedBody(event, bodySchema.parse)
   const session = await adminSession(event)
   const { orders } = await getCollections()

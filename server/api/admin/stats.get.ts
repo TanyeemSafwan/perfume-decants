@@ -1,4 +1,5 @@
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const { orders, products } = await getCollections()
 
   const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0)

@@ -1,6 +1,7 @@
 import { updateOrderStatusSchema } from '#shared/schemas/order'
 
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const id = getRouterParam(event, 'id')!
   const body = await readValidatedBody(event, updateOrderStatusSchema.parse)
   const session = await adminSession(event)

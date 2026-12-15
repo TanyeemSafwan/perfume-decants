@@ -1,6 +1,7 @@
 import { productSchema } from '#shared/schemas/product'
 
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const body = await readValidatedBody(event, productSchema.parse)
   const { products } = await getCollections()
 
