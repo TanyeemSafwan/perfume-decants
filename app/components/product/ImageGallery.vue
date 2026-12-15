@@ -7,11 +7,17 @@ const current = computed(() => props.images[active.value] || props.images[0])
 <template>
   <div>
     <div class="relative aspect-square rounded-card bg-surface overflow-hidden mb-3">
+      <!-- Only our own Cloudinary uploads can be resized; other addresses must load as they are. -->
       <NuxtImg
-        v-if="current"
+        v-if="current?.url.includes('res.cloudinary.com')"
         :src="current.url" :alt="current.alt || alt"
         class="absolute inset-0 w-full h-full object-cover" width="700" height="700"
       />
+      <img
+        v-else-if="current"
+        :src="current.url" :alt="current.alt || alt"
+        class="absolute inset-0 w-full h-full object-cover"
+      >
     </div>
     <div v-if="images.length > 1" class="flex gap-2 overflow-x-auto hide-scrollbar">
       <button
