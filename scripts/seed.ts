@@ -31,6 +31,13 @@ if (!URI) {
 // price in poisha (1 BDT = 100 poisha)
 const taka = (n: number) => n * 100
 
+// Checked before anything is touched: there is no way to change the admin password later.
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || ''
+if (ADMIN_PASSWORD.length < 12 || ADMIN_PASSWORD === 'change-this-password') {
+  console.error('Set SEED_ADMIN_PASSWORD in .env to your own password of at least 12 characters.')
+  process.exit(1)
+}
+
 const products = [
   {
     slug: 'creed-aventus',
@@ -318,20 +325,18 @@ async function main() {
   console.log('Settings initialized')
 
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@example.com').toLowerCase()
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'change-this-password'
   const existingAdmin = await adminsCol.findOne({ email: adminEmail })
   if (!existingAdmin) {
     await adminsCol.insertOne({
       email: adminEmail,
-      passwordHash: await hashPassword(adminPassword),
+      passwordHash: await hashPassword(ADMIN_PASSWORD),
       role: 'owner',
       failedAttempts: 0,
       lockedUntil: null,
       lastLoginAt: null,
       createdAt: now,
     })
-    console.log(`Bootstrap admin created: ${adminEmail} / ${adminPassword}`)
-    console.log('Change this password after first login — there is no reset-by-email flow in v1.')
+    console.log(`Bootstrap admin created: ${adminEmail}`)
   } else {
     console.log(`Admin ${adminEmail} already exists — left untouched.`)
   }

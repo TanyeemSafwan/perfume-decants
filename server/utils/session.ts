@@ -26,11 +26,19 @@ interface CustomerSessionData {
 // http dev. Use the plain name in dev, the hardened __Host- prefix in prod.
 const isProd = process.env.NODE_ENV === 'production'
 
+/** Refuses the built-in development passwords anywhere but on a developer's machine. */
+function sealPassword(value: string, name: string) {
+  if (!import.meta.dev && (value.length < 32 || value.startsWith('dev-'))) {
+    throw createError({ statusCode: 500, statusMessage: `${name} is not configured.` })
+  }
+  return value
+}
+
 export async function adminSession(event: H3Event) {
   const config = useRuntimeConfig()
   return useSession<AdminSessionData>(event, {
     name: isProd ? '__Host-asid' : 'asid',
-    password: config.adminSessionPassword,
+    password: sealPassword(config.adminSessionPassword, 'ADMIN_SESSION_PASSWORD'),
     maxAge: 60 * 60 * 12, // 12h
     cookie: { sameSite: 'lax', secure: isProd, path: '/' },
   })
@@ -40,7 +48,7 @@ export async function customerSession(event: H3Event) {
   const config = useRuntimeConfig()
   return useSession<CustomerSessionData>(event, {
     name: isProd ? '__Host-csid' : 'csid',
-    password: config.customerSessionPassword,
+    password: sealPassword(config.customerSessionPassword, 'CUSTOMER_SESSION_PASSWORD'),
     maxAge: 60 * 60 * 24 * 30, // 30d
     cookie: { sameSite: 'lax', secure: isProd, path: '/' },
   })

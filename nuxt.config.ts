@@ -1,5 +1,14 @@
 import tailwindcss from '@tailwindcss/vite'
 
+// The repository is public, so the fallback passwords below are known to everyone. Never deploy with them.
+if (process.env.NETLIFY) {
+  for (const name of ['ADMIN_SESSION_PASSWORD', 'CUSTOMER_SESSION_PASSWORD']) {
+    if ((process.env[name]?.length ?? 0) < 32) {
+      throw new Error(`${name} is missing or shorter than 32 characters. Set it in Netlify's environment variables.`)
+    }
+  }
+}
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
