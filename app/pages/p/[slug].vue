@@ -3,30 +3,27 @@ const route = useRoute()
 const config = useRuntimeConfig().public
 const slug = route.params.slug as string
 
-const PAGES: Record<string, { title: string; body: string }> = {
-  about: {
-    title: 'About us',
-    body: `${config.storeName} sells authentic perfume decants: small, accurately measured samples of full-size fragrances, so you can try a scent before committing to a full bottle. We source every bottle from verified retailers and decant by hand in clean, labeled vials.\n\nWe sell primarily through Facebook and Instagram, and this site exists so you can order with confidence: browse, pick your size, and pay only when it arrives at your door.`,
-  },
-  faq: {
-    title: 'Common questions',
-    body: faqs.map((f) => `${f.q}\n${f.a}`).join('\n\n'),
-  },
-  returns: {
-    title: 'Returns',
-    body: `Because decants are opened and filled individually for each order, we cannot accept returns on used or opened items.\n\nIf your order arrives damaged, leaking, or incorrect, contact us within 24 hours of delivery with a photo and your order number, and we'll replace it or refund you.\n\nFor Cash on Delivery orders, you may refuse delivery at the door if the package is visibly damaged — the courier will return it to us at no cost to you.`,
-  },
-  privacy: {
-    title: 'Privacy policy',
-    body: `We collect only what's needed to fulfill your order: your name, phone number, delivery address, and optionally your email. We never sell your information to third parties.\n\nYour phone number is used to confirm orders by call and to look up your order history. We use the Meta Pixel and Conversions API to measure ad performance — this may share a hashed (non-reversible) version of your phone/email with Meta for ad matching purposes, consistent with Meta's own policies.`,
-  },
-  contact: {
-    title: 'Contact us',
-    body: `Phone: ${config.storePhone}\n\nWe respond fastest on Messenger. Tap Message at the top or bottom of any page, or message our Facebook page directly.`,
-  },
+const tabs = [
+  { slug: 'faq', title: 'Common questions' },
+  { slug: 'returns', title: 'Returns' },
+  { slug: 'contact', title: 'Contact us' },
+  { slug: 'privacy', title: 'Privacy policy' },
+]
+
+const texts: Record<string, { title: string; text: string }[]> = {
+  returns: [
+    { title: 'Damaged, leaking or wrong', text: 'Contact us within 24 hours of delivery with a photo and your order number. We will replace it or refund you.' },
+    { title: 'Damaged at the door', text: 'If the package is visibly damaged, you can refuse it. The courier returns it to us at no cost to you.' },
+    { title: 'Opened decants', text: 'Each decant is opened and filled for your order, so we cannot accept returns on used or opened items.' },
+  ],
+  privacy: [
+    { title: 'What we collect', text: 'Only what we need to deliver your order: your name, phone number, delivery address and, if you choose, your email. We never sell your information to third parties.' },
+    { title: 'Your phone number', text: 'We use it to confirm orders by call and to look up your order history.' },
+    { title: 'Advertising', text: "We use the Meta Pixel and Conversions API to measure how our ads perform. This may share a hashed (non-reversible) version of your phone or email with Meta to match ads, in line with Meta's own policies." },
+  ],
 }
 
-const page = PAGES[slug]
+const page = tabs.find((t) => t.slug === slug)
 if (!page) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found' })
 }
@@ -35,22 +32,34 @@ useSeoMeta({ title: page.title })
 </script>
 
 <template>
-  <div class="wrap grid gap-x-20 gap-y-10 py-12 sm:py-20 lg:grid-cols-[5fr_7fr]">
-    <div>
-      <h1 class="font-display text-4xl leading-none text-balance sm:text-7xl">{{ page.title }}</h1>
-      <nav class="mt-8 hidden flex-col items-start lg:flex" aria-label="More information">
-        <NuxtLink v-for="(p, key) in PAGES" :key="key" :to="`/p/${key}`" class="py-1.5 text-mute hover:text-ink" active-class="!text-ink font-medium">{{ p.title }}</NuxtLink>
-      </nav>
+  <div v-if="page" class="px-3 pb-10 pt-8 sm:pt-12">
+    <nav class="-mx-3 flex gap-1.5 overflow-x-auto px-4 hide-scrollbar sm:px-8" aria-label="Help pages">
+      <NuxtLink
+        v-for="t in tabs" :key="t.slug" :to="`/p/${t.slug}`" class="press flex min-h-[46px] shrink-0 items-center rounded-full px-5 font-medium"
+        :class="t.slug === slug ? 'bg-ink text-white' : 'bg-surface hover:bg-surface-raised'"
+      >{{ t.title }}</NuxtLink>
+    </nav>
+
+    <h1 class="px-1 pb-8 pt-12 font-display text-4xl leading-none text-balance sm:px-5 sm:pb-12 sm:pt-20 sm:text-7xl">{{ page.title }}</h1>
+
+    <FaqList v-if="slug === 'faq'" />
+
+    <div v-else-if="slug === 'contact'" class="grid gap-3 md:grid-cols-2">
+      <a v-if="config.messengerUrl" :href="config.messengerUrl" target="_blank" rel="noopener" class="panel group flex min-h-[260px] flex-col justify-between bg-paper-gold p-6 sm:p-9">
+        <Icon name="lucide:message-circle" class="size-9" />
+        <span><span class="block font-display text-3xl leading-tight sm:text-4xl">Message us</span><span class="mt-2 block">On Messenger. This is where we reply fastest.</span></span>
+      </a>
+      <a :href="`tel:${config.storePhone}`" class="panel flex min-h-[260px] flex-col justify-between bg-surface p-6 sm:p-9">
+        <Icon name="lucide:phone" class="size-9" />
+        <span><span class="block font-display text-3xl leading-tight sm:text-4xl">{{ config.storePhone }}</span><span class="mt-2 block text-mute-strong">Call us about an order or a perfume.</span></span>
+      </a>
     </div>
-    <div>
-      <FaqList v-if="slug === 'faq'" />
-      <template v-else>
-        <img
-          v-if="slug === 'about'" :src="unsplash(photos.about, 1400)" alt="A man's hand holding a black perfume bottle"
-          class="panel mb-10 aspect-[4/3] w-full object-cover"
-        >
-        <div class="max-w-prose whitespace-pre-line text-lg leading-relaxed text-mute-strong">{{ page.body }}</div>
-      </template>
+
+    <div v-else class="grid gap-3 lg:grid-cols-3">
+      <section v-for="b in texts[slug]" :key="b.title" class="panel flex flex-col gap-4 bg-surface p-6 sm:p-9 lg:min-h-[320px] lg:justify-between">
+        <h2 class="font-display text-2xl leading-tight sm:text-3xl">{{ b.title }}</h2>
+        <p class="text-mute-strong sm:text-lg">{{ b.text }}</p>
+      </section>
     </div>
   </div>
 </template>

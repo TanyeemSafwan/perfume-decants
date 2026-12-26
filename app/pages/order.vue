@@ -23,6 +23,15 @@ const down = useShopDown(listRequest)
 const search = ref('')
 const activeBrand = ref('')
 
+const infoOpen = ref(false)
+const infoProduct = ref<any>()
+async function showInfo(product: any) {
+  infoProduct.value = product
+  // The panel must exist before it opens, or it misses the change that turns on Escape.
+  await nextTick()
+  infoOpen.value = true
+}
+
 const brands = computed(() => [...new Set((data.value?.items || []).map((p: any) => p.brand))].sort())
 
 const filtered = computed(() => {
@@ -123,7 +132,7 @@ useSeoMeta({
     </div>
     <div v-else>
       <div v-for="p in filtered" :id="`product-${p.id}`" :key="p.id">
-        <QuickRow :product="p" />
+        <QuickRow :product="p" @info="showInfo(p)" />
       </div>
       <p v-if="down" class="py-12 text-center">The perfumes could not be loaded. Please reload the page in a moment.</p>
       <p v-else-if="filtered.length === 0" class="text-center text-mute py-12 text-sm">No perfumes match "{{ search }}".</p>
@@ -158,6 +167,7 @@ useSeoMeta({
       </div>
     </aside>
 
+    <QuickInfo v-if="infoProduct" v-model="infoOpen" :product="infoProduct" />
     <ClientOnly><QuickTray class="lg:!hidden" @confirm="scrollToForm" /></ClientOnly>
   </div>
 </template>
