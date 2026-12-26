@@ -35,20 +35,20 @@ useSeoMeta({
 
 <template>
   <div>
-    <!-- Hero: the picture on one side, the pouring tool on the other. The header floats over both. -->
-    <div class="-mt-[68px] grid gap-3 px-3 lg:min-h-[min(calc(100svh-24px),900px)]" :class="pourable.length ? 'lg:grid-cols-[1.7fr_1fr]' : ''">
-      <section class="panel relative isolate flex min-h-[640px] sm:min-h-[760px] flex-col justify-between bg-paper-gold px-5 pb-5 pt-28 sm:px-10 sm:pb-10 lg:min-h-0 lg:pt-32">
+    <!-- Hero, with the pouring tool just showing below it on a computer screen. The header floats over the hero. -->
+    <div class="-mt-[68px] grid gap-3 px-3">
+      <section class="panel relative isolate flex min-h-[640px] sm:min-h-[760px] lg:h-[clamp(560px,calc(100svh-120px),860px)] flex-col justify-between bg-paper-gold px-5 pb-5 pt-28 sm:px-10 sm:pb-10 lg:min-h-0 lg:px-14 lg:pb-14 lg:pt-36">
         <img
           :src="unsplash(photos.hero, 1600)"
           :srcset="[800, 1200, 1600, 2400].map((w) => `${unsplash(photos.hero, w)} ${w}w`).join(', ')"
-          sizes="(min-width: 1024px) 63vw, 100vw" alt="Perfume bottles lying in warm sunlight" fetchpriority="high"
-          class="hero-photo absolute inset-x-0 bottom-0 -z-10 h-[68%] w-full lg:h-[62%] object-cover"
+          sizes="(min-width: 1024px) 60vw, 100vw" alt="Perfume bottles lying in warm sunlight" fetchpriority="high"
+          class="hero-photo absolute inset-x-0 bottom-0 -z-10 h-[68%] w-full object-cover lg:left-auto lg:h-full lg:w-[60%]"
         >
         <div>
-        <h1 class="font-display text-[length:min(calc((100vw-64px)/10.1),3.6rem)] leading-[1] lg:text-[clamp(3rem,4.9vw,5rem)]">
+        <h1 class="font-display text-[length:min(calc((100vw-64px)/10.1),3.6rem)] leading-[1] lg:text-[clamp(3rem,5.4vw,6.25rem)]">
           <span v-for="(line, i) in headline" :key="line" class="enter block" :style="{ '--i': i }">{{ `${line} ` }}</span>
         </h1>
-        <p class="enter mt-4 max-w-[13rem] font-medium leading-snug sm:mt-5 sm:text-lg" :style="{ '--i': 3 }">Creed, Dior, Tom Ford and more, from 1 ml.</p>
+        <p class="enter mt-4 max-w-[13rem] font-medium leading-snug sm:mt-5 sm:text-lg lg:mt-7 lg:max-w-[16rem] lg:text-xl" :style="{ '--i': 3 }">Creed, Dior, Tom Ford and more, from 1 ml.</p>
         </div>
         <div class="enter" :style="{ '--i': 4 }">
           <NuxtLink to="/perfumes" class="press inline-flex min-h-[58px] items-center gap-3 whitespace-nowrap rounded-full bg-ink pl-8 pr-2 font-semibold text-white hover:bg-gold-soft">
@@ -56,7 +56,7 @@ useSeoMeta({
           </NuxtLink>
         </div>
       </section>
-      <PourPanel v-if="pourable.length" :products="pourable" class="panel enter lg:pt-24" :style="{ '--i': 5 }" />
+      <PourPanel v-if="pourable.length" :products="pourable" class="panel enter" :style="{ '--i': 5 }" />
     </div>
 
     <!-- What we do, in one sentence -->
@@ -138,6 +138,7 @@ useSeoMeta({
   from { transform: scale(1.04); }
 }
 @media (min-width: 1024px) {
+  .hero-photo { object-position: 50% 42%; mask-image: linear-gradient(to left, transparent, #000 45%); }
   .fan > a { flex: 1 1 0; transition: flex-grow 700ms var(--ease-out-soft); }
   .fan:not(:hover, :focus-within) > a:first-child, .fan > a:hover, .fan > a:focus-visible { flex-grow: 1.9; }
 }
