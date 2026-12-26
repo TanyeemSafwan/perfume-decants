@@ -12,6 +12,11 @@ import type { Order } from '#shared/schemas/order'
 interface GlobalMongo {
   _mongoClientPromise?: Promise<MongoClient>
 }
+
+// Netlify cuts a page off if it stays silent for too long, so give up well before that.
+const CONNECT_TIMEOUT_MS = 5_000
+// After a failure, answer "unavailable" at once for this long, then try the database again.
+const RETRY_AFTER_MS = 3_000
 const g = globalThis as unknown as GlobalMongo
 
 function getClientPromise(): Promise<MongoClient> {
@@ -27,8 +32,19 @@ function getClientPromise(): Promise<MongoClient> {
       maxPoolSize: 5,
       minPoolSize: 0,
       maxIdleTimeMS: 30_000,
+      serverSelectionTimeoutMS: CONNECT_TIMEOUT_MS,
+      connectTimeoutMS: CONNECT_TIMEOUT_MS,
     })
-    g._mongoClientPromise = client.connect()
+    const attempt = client.connect().catch((err: Error) => {
+      console.error(`[db] Could not connect: ${err.name}: ${err.message}`)
+      client.close().catch(() => {})
+      // A failed attempt must not be remembered for good, or this server never recovers.
+      setTimeout(() => {
+        if (g._mongoClientPromise === attempt) g._mongoClientPromise = undefined
+      }, RETRY_AFTER_MS)
+      throw createError({ statusCode: 503, statusMessage: 'The shop is temporarily unavailable' })
+    })
+    g._mongoClientPromise = attempt
   }
   return g._mongoClientPromise
 }
