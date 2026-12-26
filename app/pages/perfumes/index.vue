@@ -31,8 +31,13 @@ const query = computed(() => ({
   page: page.value,
   pageSize: 24,
 }))
-const { data, pending, error } = await useFetch('/api/products', { query })
-const { data: collections } = await useFetch('/api/collections')
+const [productsRequest, collectionsRequest] = await Promise.all([
+  useFetch('/api/products', { query }),
+  useFetch('/api/collections'),
+])
+const { data, pending, error } = productsRequest
+const { data: collections } = collectionsRequest
+useShopDown(productsRequest, collectionsRequest)
 
 const genders = [{ v: '', l: 'All' }, { v: 'men', l: 'Men' }, { v: 'women', l: 'Women' }, { v: 'unisex', l: 'Unisex' }]
 const sorts = [
@@ -43,9 +48,9 @@ const title = computed(() => {
   const g = genders.find((x) => x.v && x.v === gender.value)
   return g ? `${g.l === 'Unisex' ? 'Unisex' : `${g.l}’s`} perfumes` : 'All perfumes'
 })
-const collectionOptions = computed(() => [{ slug: '', name: 'All' }, ...(collections.value?.items ?? [])])
-const activeFilters = computed(() => [gender.value, collection.value].filter(Boolean).length)
-const filtersOpen = ref(false)
+const collectionOptions = computed(() => [...(collections.value?.items ?? [])])
+const pill = 'press min-h-[46px] shrink-0 rounded-full px-5 font-medium'
+const pillTone = (on: boolean) => (on ? 'bg-ink text-white' : 'bg-surface hover:bg-surface-raised')
 
 function clearAll() {
   search.value = ''
@@ -56,75 +61,58 @@ useSeoMeta({ title: () => title.value, description: 'Browse our full range of au
 </script>
 
 <template>
-  <div class="wrap py-8 sm:py-12">
-    <div class="flex items-baseline justify-between gap-4">
-      <h1 class="font-display text-3xl leading-tight sm:text-5xl">{{ title }}</h1>
-      <p v-if="data" class="shrink-0 text-sm text-mute" aria-live="polite">{{ data.total }} {{ data.total === 1 ? 'perfume' : 'perfumes' }}</p>
+  <div class="px-3 pb-16 pt-10 sm:pt-16">
+    <div class="flex flex-col gap-6 px-1 sm:px-5 lg:flex-row lg:items-end lg:justify-between">
+      <h1 class="font-display text-4xl leading-none sm:text-7xl">
+        {{ title }}<sup v-if="data" class="ml-2 align-super text-base font-medium tracking-normal text-mute sm:text-xl">{{ data.total }}</sup>
+      </h1>
+      <label class="relative w-full lg:w-[22rem]">
+        <span class="sr-only">Search perfumes or brands</span>
+        <Icon name="lucide:search" class="absolute left-5 top-1/2 size-5 -translate-y-1/2 text-mute" />
+        <input
+          v-model="search" type="search" placeholder="Search perfumes or brands"
+          class="min-h-[54px] w-full rounded-full border border-transparent bg-surface pl-13 pr-5 outline-none placeholder:text-mute"
+        >
+      </label>
     </div>
 
-    <div class="mt-8 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-12">
-      <aside class="hidden lg:block">
-        <div class="sticky top-24 space-y-8">
-          <FilterList v-model="gender" label="For" :options="genders.map((g) => ({ value: g.v, label: g.l }))" />
-          <FilterList v-model="collection" label="Collection" :options="collectionOptions.map((c) => ({ value: c.slug, label: c.name }))" />
-        </div>
-      </aside>
+    <div class="mb-6 mt-8 flex gap-1.5 overflow-x-auto px-1 hide-scrollbar sm:mb-8 sm:px-5 lg:flex-wrap" aria-label="Filters">
+      <button v-for="g in genders" :key="g.v" type="button" :aria-pressed="gender === g.v" :class="[pill, pillTone(gender === g.v)]" @click="gender = g.v">{{ g.l }}</button>
+      <span class="mx-2 w-px shrink-0 self-stretch bg-line" />
+      <button
+        v-for="c in collectionOptions" :key="c.slug" type="button" :aria-pressed="collection === c.slug" :class="[pill, pillTone(collection === c.slug)]"
+        @click="collection = collection === c.slug ? '' : c.slug"
+      >{{ c.name }}</button>
+      <label class="relative shrink-0 lg:ml-auto">
+        <span class="sr-only">Sort by</span>
+        <select v-model="sort" class="min-h-[46px] appearance-none rounded-full border border-transparent bg-surface pl-5 pr-11 font-medium outline-none hover:bg-surface-raised">
+          <option v-for="o in sorts" :key="o.v" :value="o.v">{{ o.l }}</option>
+        </select>
+        <Icon name="lucide:chevron-down" class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" />
+      </label>
+    </div>
+    <p class="sr-only" aria-live="polite">{{ data?.total ?? 0 }} perfumes shown</p>
 
-      <div>
-        <div class="mb-8 flex gap-3">
-          <label class="relative grow">
-            <span class="sr-only">Search perfumes or brands</span>
-            <Icon name="lucide:search" class="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-mute" />
-            <input
-              v-model="search" type="search" placeholder="Search perfumes or brands"
-              class="min-h-[50px] w-full border border-line-strong bg-white py-3 pl-12 pr-4 outline-none placeholder:text-mute focus:border-ink"
-            >
-          </label>
-          <button type="button" class="press flex min-h-[50px] items-center gap-2 border border-line-strong px-4 font-medium lg:hidden" @click="filtersOpen = true">
-            <Icon name="lucide:sliders-horizontal" class="size-5" />
-            <span class="sr-only sm:not-sr-only">Filters</span>
-            <span v-if="activeFilters" class="flex size-5 items-center justify-center rounded-full bg-juice text-xs font-semibold">{{ activeFilters }}</span>
-          </button>
-          <select v-model="sort" aria-label="Sort by" class="hidden min-h-[50px] border border-line-strong bg-white px-4 outline-none focus:border-ink lg:block">
-            <option v-for="s in sorts" :key="s.v" :value="s.v">{{ s.l }}</option>
-          </select>
-        </div>
-
-        <div v-if="error" class="py-20 text-center">
-          <p class="text-lg font-medium">The perfumes could not be loaded</p>
-          <p class="mt-1 text-mute">Check your connection, then reload the page.</p>
-        </div>
-        <div v-else-if="data?.items?.length" class="grid grid-cols-2 gap-x-4 gap-y-10 transition-opacity sm:gap-x-6 md:grid-cols-3" :class="pending ? 'opacity-50' : ''">
-          <ProductCard v-for="(p, i) in data.items" :key="p.id" v-reveal="i % 3" :product="p" />
-        </div>
-        <div v-else-if="!pending" class="py-20 text-center">
-          <p class="text-lg font-medium">No perfumes match</p>
-          <p class="mt-1 text-mute">Try another name, or clear the filters to see everything.</p>
-          <AppButton class="mt-6" @click="clearAll">Show all perfumes</AppButton>
-        </div>
-
-        <nav v-if="data && data.total > data.pageSize" class="mt-14 flex justify-center gap-2" aria-label="Pages">
-          <NuxtLink
-            v-for="n in Math.ceil(data.total / data.pageSize)" :key="n"
-            :to="{ query: { ...route.query, page: n > 1 ? n : undefined } }"
-            class="flex size-11 items-center justify-center border font-medium" :class="page === n ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
-            :aria-current="page === n ? 'page' : undefined"
-          >{{ n }}</NuxtLink>
-        </nav>
-      </div>
+    <div v-if="error" class="py-20 text-center">
+      <p class="text-lg font-medium">The perfumes could not be loaded</p>
+      <p class="mt-1 text-mute">Please reload the page in a moment.</p>
+    </div>
+    <div v-else-if="data?.items?.length" class="grid grid-cols-2 gap-2 transition-opacity sm:gap-3 md:grid-cols-3 xl:grid-cols-4" :class="pending ? 'opacity-50' : ''">
+      <ProductCard v-for="(p, i) in data.items" :key="p.id" v-reveal="i % 4" :product="p" />
+    </div>
+    <div v-else-if="!pending" class="panel bg-surface px-6 py-24 text-center">
+      <p class="font-display text-2xl">No perfumes match</p>
+      <p class="mt-2 text-mute">Try another name, or clear the filters to see everything.</p>
+      <AppButton class="mt-6" @click="clearAll">Show all perfumes</AppButton>
     </div>
 
-    <AppSheet v-model="filtersOpen" title="Filters">
-      <div class="space-y-7 p-5">
-        <FilterList v-model="gender" label="For" :options="genders.map((g) => ({ value: g.v, label: g.l }))" />
-        <FilterList v-model="collection" label="Collection" :options="collectionOptions.map((c) => ({ value: c.slug, label: c.name }))" />
-        <FilterList v-model="sort" label="Sort by" :options="sorts.map((s) => ({ value: s.v, label: s.l }))" />
-      </div>
-      <template #footer>
-        <div class="p-4">
-          <AppButton block size="lg" @click="filtersOpen = false">Show {{ data?.total ?? 0 }} {{ data?.total === 1 ? 'perfume' : 'perfumes' }}</AppButton>
-        </div>
-      </template>
-    </AppSheet>
+    <nav v-if="data && data.total > data.pageSize" class="mt-10 flex justify-center gap-1.5" aria-label="Pages">
+      <NuxtLink
+        v-for="n in Math.ceil(data.total / data.pageSize)" :key="n"
+        :to="{ query: { ...route.query, page: n > 1 ? n : undefined } }"
+        class="press flex size-12 items-center justify-center rounded-full font-medium" :class="page === n ? 'bg-ink text-white' : 'bg-surface hover:bg-surface-raised'"
+        :aria-current="page === n ? 'page' : undefined"
+      >{{ n }}</NuxtLink>
+    </nav>
   </div>
 </template>

@@ -17,7 +17,9 @@ const cart = useCartStore()
 const addToBag = useAddToBag()
 const { submit, submitting, submitError } = useOrderSubmit()
 
-const { data, pending } = await useFetch('/api/products/quick-list')
+const listRequest = await useFetch('/api/products/quick-list')
+const { data, pending } = listRequest
+const down = useShopDown(listRequest)
 const search = ref('')
 const activeBrand = ref('')
 
@@ -88,28 +90,28 @@ useSeoMeta({
   <div class="wrap pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16 lg:pb-24">
     <div class="min-w-0">
     <div class="pb-6 pt-8 sm:pt-12">
-      <h1 class="font-display text-3xl leading-tight sm:text-5xl">Quick order</h1>
-      <p class="mt-3 max-w-lg text-mute sm:text-lg">Tap a size to add it, then fill in your address below. We call to confirm and you pay when it arrives.</p>
+      <h1 class="font-display text-4xl leading-none sm:text-7xl">Quick order</h1>
+      <p class="mt-5 max-w-lg text-mute sm:text-lg">Tap a size to add it, then fill in your address below. We call to confirm and you pay when it arrives.</p>
     </div>
 
     <!-- Search and brands. The bar sticks only while the perfume list is on screen. -->
     <div>
-    <div class="sticky top-16 z-20 bg-bg py-3 border-b border-line">
-      <div class="relative mb-3">
+    <div class="sticky top-[88px] z-20 mb-3 rounded-card bg-white/95 p-2 shadow-[0_6px_28px_-10px_#22130a40] ring-1 ring-ink/5 backdrop-blur">
+      <div class="relative mb-2">
         <Icon name="lucide:search" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-mute" />
         <input
           v-model="search" type="search" placeholder="Search perfumes or brands"
-          class="w-full bg-white border border-line-strong pl-12 pr-4 py-2.5 placeholder:text-mute outline-none focus:border-ink min-h-[50px]"
+          class="min-h-[50px] w-full rounded-[18px] border border-transparent bg-surface py-2.5 pl-12 pr-4 outline-none placeholder:text-mute"
         >
       </div>
-      <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1">
+      <div class="flex gap-1.5 overflow-x-auto rounded-full hide-scrollbar">
         <button
-          class="press min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium" :class="!activeBrand ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
+          class="press min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium" :class="!activeBrand ? 'bg-ink text-white' : 'bg-surface hover:bg-surface-raised'"
           @click="activeBrand = ''"
         >All brands</button>
         <button
-          v-for="b in brands" :key="b" class="press min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium"
-          :class="activeBrand === b ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
+          v-for="b in brands" :key="b" class="press min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium"
+          :class="activeBrand === b ? 'bg-ink text-white' : 'bg-surface hover:bg-surface-raised'"
           @click="activeBrand = b"
         >{{ b }}</button>
       </div>
@@ -123,14 +125,15 @@ useSeoMeta({
       <div v-for="p in filtered" :id="`product-${p.id}`" :key="p.id">
         <QuickRow :product="p" />
       </div>
-      <p v-if="filtered.length === 0" class="text-center text-mute py-12 text-sm">No perfumes match "{{ search }}".</p>
+      <p v-if="down" class="py-12 text-center">The perfumes could not be loaded. Please reload the page in a moment.</p>
+      <p v-else-if="filtered.length === 0" class="text-center text-mute py-12 text-sm">No perfumes match "{{ search }}".</p>
     </div>
 
     </div>
 
     <!-- Order form -->
-    <div id="quick-order-form" class="scroll-mt-20 pt-14">
-      <h2 class="mb-2 font-display text-2xl sm:text-3xl">Where should we deliver?</h2>
+    <div id="quick-order-form" class="scroll-mt-12 pt-14">
+      <h2 class="mb-2 font-display text-3xl leading-tight sm:text-5xl">Where should we deliver?</h2>
       <p class="mb-7 text-mute">No account needed.</p>
 
       <form class="space-y-6" @submit.prevent="placeOrder">
@@ -148,7 +151,7 @@ useSeoMeta({
 
     <aside class="hidden lg:block">
       <!-- Scrolls on its own when the order is longer than the screen. -->
-      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto py-8">
+      <div class="sticky top-[88px] max-h-[calc(100vh-6.5rem)] overflow-y-auto pb-4 pt-0 lg:mt-12">
         <OrderSummary :district="form.district" editable>
           <AppButton block size="lg" @click="scrollToForm">Enter delivery details</AppButton>
         </OrderSummary>

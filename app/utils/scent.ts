@@ -20,3 +20,8 @@ export function scentFamily(notes?: { top?: string[]; heart?: string[]; base?: s
 export function mainPhoto(product: any): string | undefined {
   return (product?.images?.[0] ?? product?.image)?.url
 }
+
+/** The sizes on sale right now, smallest first. */
+export function sizesOf(product: any): any[] {
+  return (product?.variants ?? []).filter((v: any) => v.isAvailable !== false).sort((a: any, b: any) => a.sizeMl - b.sizeMl)
+}

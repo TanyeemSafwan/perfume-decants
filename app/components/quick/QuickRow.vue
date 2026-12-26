@@ -34,46 +34,46 @@ function decVariant(variant: any) {
 </script>
 
 <template>
-  <div class="border-b border-line py-5">
+  <div class="mb-2 rounded-card bg-surface p-3 sm:p-3.5">
     <div class="flex items-start gap-4 sm:gap-5">
       <button type="button" class="shrink-0" :aria-label="`Details for ${product.name}`" :aria-expanded="expanded" @click="expanded = !expanded">
         <PerfumeArt
-          class="h-28 w-[5.5rem] sm:h-32 sm:w-[6.5rem]" compact
+          class="h-28 w-[5.5rem] rounded-[16px] sm:h-32 sm:w-[6.5rem]" compact
           :brand="product.brand" :name="product.name" :family="scentFamily(product.notes)" :photo="mainPhoto(product)"
         />
       </button>
 
-      <div class="min-w-0 grow">
+      <div class="min-w-0 grow pt-1 sm:pt-2">
         <button type="button" class="flex w-full items-start justify-between gap-3 text-left" :aria-expanded="expanded" @click="expanded = !expanded">
           <span class="min-w-0">
             <span class="block text-sm text-mute">{{ product.brand }}</span>
-            <span class="block text-lg font-medium leading-snug">{{ product.name }}</span>
+            <span class="block text-lg font-semibold leading-snug">{{ product.name }}</span>
           </span>
-          <Icon name="lucide:chevron-down" class="mt-1 size-5 shrink-0 text-mute transition-transform" :class="expanded ? 'rotate-180' : ''" />
+          <Icon name="lucide:chevron-down" class="mr-1.5 mt-1 size-5 shrink-0 text-mute transition-transform" :class="expanded ? 'rotate-180' : ''" />
         </button>
 
         <div class="mt-3 flex flex-wrap gap-2">
           <div
             v-for="v in product.variants" :key="v.id"
-            class="inline-flex items-stretch border transition-colors"
-            :class="qtyFor(v.id) > 0 ? 'border-ink bg-juice' : 'border-line-strong bg-white hover:border-ink'"
+            class="inline-flex items-stretch overflow-hidden rounded-full transition-colors"
+            :class="qtyFor(v.id) > 0 ? 'bg-juice' : 'bg-white hover:bg-surface-raised'"
           >
-            <button type="button" class="press min-h-[44px] px-3 text-sm" :aria-label="`Add ${v.sizeMl} ml of ${product.name}, ${formatMoney(v.price)}`" @click="toggleVariant(v)">
+            <button type="button" class="min-h-[44px] px-4 text-sm" :aria-label="`Add ${v.sizeMl} ml of ${product.name}, ${formatMoney(v.price)}`" @click="toggleVariant(v)">
               <span class="font-semibold">{{ v.sizeMl }} ml</span> {{ formatMoney(v.price) }}
             </button>
             <template v-if="qtyFor(v.id) > 0">
-              <button type="button" class="w-9 border-l border-ink/30" aria-label="One fewer" @click="decVariant(v)">−</button>
+              <button type="button" class="w-9 border-l border-ink/20" aria-label="One fewer" @click="decVariant(v)">−</button>
               <span class="flex w-5 items-center justify-center text-sm font-semibold tabular-nums">{{ qtyFor(v.id) }}</span>
-              <button type="button" class="w-9" aria-label="One more" @click="toggleVariant(v)">+</button>
+              <button type="button" class="w-10 pr-1" aria-label="One more" @click="toggleVariant(v)">+</button>
             </template>
           </div>
         </div>
       </div>
     </div>
 
-    <div v-if="expanded" class="enter mt-5 sm:pl-[7.75rem]">
+    <div v-if="expanded" class="enter mt-4 px-1 pb-2 sm:pl-[7.75rem]">
       <p v-if="product.shortDescription" class="mb-4 text-mute-strong">{{ product.shortDescription }}</p>
-      <NotesPyramid v-if="product.notes" :notes="product.notes" />
+      <NotesPyramid v-if="product.notes" :notes="product.notes" :family="scentFamily(product.notes)" />
       <NuxtLink :to="`/perfumes/${product.slug}`" class="link mt-3 inline-block py-2 text-sm font-medium">Full details</NuxtLink>
     </div>
   </div>

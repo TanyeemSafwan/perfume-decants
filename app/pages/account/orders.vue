@@ -10,7 +10,7 @@ if (error.value) await navigateTo('/login')
     <h1 class="font-display text-3xl leading-tight sm:text-4xl mb-6">Order History</h1>
 
     <ul v-if="data?.items.length" class="space-y-3">
-      <li v-for="o in data.items" :key="o.trackingId" class="border border-line-strong p-4">
+      <li v-for="o in data.items" :key="o.trackingId" class="rounded-card bg-surface p-4">
         <div class="flex items-center justify-between mb-2">
           <span class="text-paper">{{ o.orderNumber }}</span>
           <StatusPill :status="o.status" />

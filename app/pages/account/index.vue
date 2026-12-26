@@ -13,7 +13,7 @@ async function logout() {
 <template>
   <div class="max-w-xl mx-auto px-4 py-12">
     <h1 class="font-display text-3xl leading-tight sm:text-4xl mb-6">My Account</h1>
-    <div v-if="me?.user" class="border border-line-strong p-5 mb-6">
+    <div v-if="me?.user" class="rounded-card bg-surface p-5 mb-6">
       <p class="text-paper">{{ me.user.name }}</p>
       <p class="text-sm text-mute">{{ me.user.phone }}</p>
       <p v-if="me.user.email" class="text-sm text-mute">{{ me.user.email }}</p>

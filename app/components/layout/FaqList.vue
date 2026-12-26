@@ -1,9 +1,9 @@
 <template>
-  <div class="border-t border-line">
-    <details v-for="f in faqs" :key="f.q" class="faq group border-b border-line">
-      <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium [&::-webkit-details-marker]:hidden">
+  <div class="space-y-2">
+    <details v-for="f in faqs" :key="f.q" class="faq group rounded-card bg-surface px-5 sm:px-7">
+      <summary class="flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium [&::-webkit-details-marker]:hidden">
         {{ f.q }}
-        <Icon name="lucide:plus" class="size-5 shrink-0 transition-transform duration-200 ease-out-soft group-open:rotate-45" />
+        <Icon name="lucide:plus" class="size-6 shrink-0 transition-transform duration-200 ease-out-soft group-open:rotate-45" />
       </summary>
       <p class="max-w-prose pb-6 text-mute">{{ f.a }}</p>
     </details>

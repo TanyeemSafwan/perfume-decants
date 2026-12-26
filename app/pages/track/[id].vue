@@ -29,7 +29,7 @@ useSeoMeta({ title: `Track Order ${route.params.id}` })
 
       <OrderTimeline :status="data.status" :history="data.statusHistory as any" />
 
-      <div v-if="data.courier?.consignmentId" class="border border-line-strong p-4 mb-6">
+      <div v-if="data.courier?.consignmentId" class="rounded-card bg-surface p-4 mb-6">
         <p class="text-sm text-mute-strong mb-1">Courier</p>
         <p class="text-sm text-paper">{{ data.courier.name }} — {{ data.courier.consignmentId }}</p>
       </div>

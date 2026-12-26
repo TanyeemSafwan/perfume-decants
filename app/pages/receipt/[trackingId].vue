@@ -23,7 +23,7 @@ function copyId() {
       We'll call you on your phone number shortly to confirm before we start decanting.
     </p>
 
-    <div class="border border-line-strong p-6 mb-6">
+    <div class="rounded-card bg-surface p-6 mb-6">
       <p class="text-sm text-mute-strong mb-2">Your tracking ID</p>
       <p class="font-display text-4xl text-ink mb-3">{{ trackingId }}</p>
       <button class="text-sm text-mute hover:text-ink flex items-center gap-1.5 mx-auto" @click="copyId">

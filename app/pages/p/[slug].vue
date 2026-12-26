@@ -22,7 +22,7 @@ const PAGES: Record<string, { title: string; body: string }> = {
   },
   contact: {
     title: 'Contact us',
-    body: `Phone: ${config.storePhone}\n\nWe respond fastest on Messenger. Tap the chat button in the corner of any page, or message our Facebook page directly.`,
+    body: `Phone: ${config.storePhone}\n\nWe respond fastest on Messenger. Tap Message at the top or bottom of any page, or message our Facebook page directly.`,
   },
 }
 
@@ -37,7 +37,7 @@ useSeoMeta({ title: page.title })
 <template>
   <div class="wrap grid gap-x-20 gap-y-10 py-12 sm:py-20 lg:grid-cols-[5fr_7fr]">
     <div>
-      <h1 class="font-display text-4xl leading-[1.05] text-balance sm:text-5xl">{{ page.title }}</h1>
+      <h1 class="font-display text-4xl leading-none text-balance sm:text-7xl">{{ page.title }}</h1>
       <nav class="mt-8 hidden flex-col items-start lg:flex" aria-label="More information">
         <NuxtLink v-for="(p, key) in PAGES" :key="key" :to="`/p/${key}`" class="py-1.5 text-mute hover:text-ink" active-class="!text-ink font-medium">{{ p.title }}</NuxtLink>
       </nav>
@@ -47,7 +47,7 @@ useSeoMeta({ title: page.title })
       <template v-else>
         <img
           v-if="slug === 'about'" :src="unsplash(photos.about, 1400)" alt="A man's hand holding a black perfume bottle"
-          class="mb-10 aspect-[4/3] w-full object-cover"
+          class="panel mb-10 aspect-[4/3] w-full object-cover"
         >
         <div class="max-w-prose whitespace-pre-line text-lg leading-relaxed text-mute-strong">{{ page.body }}</div>
       </template>

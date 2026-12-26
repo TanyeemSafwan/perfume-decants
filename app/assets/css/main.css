@@ -31,8 +31,10 @@
   /* One curve for everything that moves: quick to start, soft to land. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --radius-card: 0px;
-  --radius-btn: 0px;
+  --radius-panel: 32px;
+  --radius-card: 24px;
+  --radius-field: 16px;
+  --radius-btn: 999px;
 }
 
 html {
@@ -102,20 +104,13 @@ body {
   }
   .press:active:not(:disabled) { scale: 0.98; }
 
-  /* Header links: the underline draws from the left. */
-  .nav-link { position: relative; }
-  .nav-link::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background-color: var(--color-juice);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 260ms var(--ease-out-soft), background-color 180ms;
+  /* Large blocks sit just inside the screen edge, like sheets on a table. */
+  .panel { border-radius: 24px; overflow: hidden; }
+  @media (min-width: 640px) {
+    .panel { border-radius: var(--radius-panel); }
   }
-  .nav-link:hover::after { transform: scaleX(1); }
-  .nav-link.is-active::after { transform: scaleX(1); background-color: var(--color-ink); }
+  /* A block that wears the colour of a scent, and changes with it. */
+  .scent-field { transition: background-color 600ms var(--ease-out-soft); }
 }
 
 /* First screen: lines arrive one after another. Set --i to the place in the order. */
@@ -141,6 +136,20 @@ body {
 [data-reveal="in"] {
   transition: opacity 600ms var(--ease-out-soft), transform 600ms var(--ease-out-soft);
   transition-delay: var(--reveal-delay, 0ms);
+}
+/* Words fill in as the sentence is read down the page. Without support they are simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .say { view-timeline: --say block; }
+    .say > * {
+      animation: say linear both;
+      animation-timeline: --say;
+      animation-range: cover calc(18% + var(--i) * 1.7%) cover calc(26% + var(--i) * 1.7%);
+    }
+  }
+}
+@keyframes say {
+  from { opacity: 0.18; }
 }
 @media print {
   [data-reveal] { opacity: 1; transform: none; }
@@ -173,4 +182,11 @@ input, select, textarea {
 }
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Dropdowns in forms: our own arrow, clear of the rounded corner. */
+select.rounded-field {
+  appearance: none;
+  padding-right: 2.75rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322130a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem center / 1rem;
 }

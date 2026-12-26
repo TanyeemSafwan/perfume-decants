@@ -36,8 +36,8 @@ async function placeOrder() {
 
 <template>
   <div class="wrap max-w-[72rem] py-8 sm:py-14">
-    <h1 class="font-display text-3xl leading-tight sm:text-5xl">Checkout</h1>
-    <p class="mb-10 mt-3 text-mute sm:text-lg">You pay in cash when your decants arrive. We call to confirm first.</p>
+    <h1 class="font-display text-4xl leading-none sm:text-7xl">Checkout</h1>
+    <p class="mb-10 mt-5 text-mute sm:text-lg">You pay in cash when your decants arrive. We call to confirm first.</p>
 
     <div v-if="validating" class="py-20 text-center text-mute">
       <Icon name="lucide:loader-2" class="size-6 animate-spin mx-auto mb-3" />

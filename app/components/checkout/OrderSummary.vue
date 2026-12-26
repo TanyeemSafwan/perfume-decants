@@ -31,15 +31,15 @@ const belowMinimum = computed(() =>
 </script>
 
 <template>
-  <section class="rounded-card border border-line-strong bg-white" aria-label="Order summary">
-    <h2 class="border-b border-line px-5 py-4 font-display text-xl">Order summary</h2>
+  <section class="overflow-hidden rounded-card bg-surface" aria-label="Order summary">
+    <h2 class="px-5 pb-3 pt-5 font-display text-2xl">Order summary</h2>
 
     <p v-if="!lines.length" class="px-5 py-10 text-center text-mute">Nothing added yet. Tap a size to start your order.</p>
 
     <ul v-else class="divide-y divide-line">
       <li v-for="line in lines" :key="line.productId + line.variantId" class="flex gap-4 px-5 py-4">
         <PerfumeArt
-          class="h-20 w-16 shrink-0 rounded-card" compact
+          class="h-20 w-16 shrink-0 rounded-[14px]" compact
           :name="line.name" :brand="line.brand" :family="line.family" :photo="mainPhoto({ image: { url: line.imageUrl } })"
         />
         <div class="min-w-0 grow">
@@ -54,7 +54,7 @@ const belowMinimum = computed(() =>
       </li>
     </ul>
 
-    <dl class="space-y-2 border-t border-line bg-surface px-5 py-4">
+    <dl class="space-y-2 border-t border-line px-5 py-4">
       <div class="flex justify-between gap-4">
         <dt class="text-mute">Subtotal</dt>
         <dd>{{ formatMoney(subtotal) }}</dd>

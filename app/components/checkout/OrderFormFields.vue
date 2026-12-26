@@ -48,13 +48,13 @@ const phoneError = computed(() => {
 
     <div class="grid grid-cols-2 gap-3">
       <AppField label="Division" required>
-        <select v-model="form.division" class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper outline-none focus:border-ink min-h-[50px]">
+        <select v-model="form.division" class="w-full bg-white border border-line-strong rounded-field px-4 py-3 text-paper outline-none focus:border-ink min-h-[54px]">
           <option value="" disabled>Select division</option>
           <option v-for="d in divisions" :key="d" :value="d">{{ d }}</option>
         </select>
       </AppField>
       <AppField label="District" required>
-        <select v-model="form.district" :disabled="!form.division" class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper outline-none focus:border-ink min-h-[50px] disabled:opacity-50">
+        <select v-model="form.district" :disabled="!form.division" class="w-full bg-white border border-line-strong rounded-field px-4 py-3 text-paper outline-none focus:border-ink min-h-[54px] disabled:opacity-50">
           <option value="" disabled>Select district</option>
           <option v-for="d in districts" :key="d" :value="d">{{ d }}</option>
         </select>
@@ -68,7 +68,7 @@ const phoneError = computed(() => {
     <AppField label="Street address" required>
       <textarea
         v-model="form.address" rows="2" placeholder="House, road, block…" autocomplete="street-address"
-        class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper placeholder:text-mute/80 outline-none focus:border-ink"
+        class="w-full bg-white border border-line-strong rounded-field px-4 py-3 text-paper placeholder:text-mute/80 outline-none focus:border-ink"
       />
     </AppField>
 
@@ -79,7 +79,7 @@ const phoneError = computed(() => {
     <AppField label="Order note (optional)">
       <textarea
         v-model="form.note" rows="2" placeholder="Anything we should know?"
-        class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper placeholder:text-mute/80 outline-none focus:border-ink"
+        class="w-full bg-white border border-line-strong rounded-field px-4 py-3 text-paper placeholder:text-mute/80 outline-none focus:border-ink"
       />
     </AppField>
   </div>

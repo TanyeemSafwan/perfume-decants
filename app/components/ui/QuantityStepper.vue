@@ -11,7 +11,7 @@ function inc() {
 </script>
 
 <template>
-  <div class="inline-flex items-center rounded-btn border border-line-strong bg-white">
+  <div class="inline-flex items-center rounded-full border border-line-strong bg-white text-ink">
     <button
       type="button"
       aria-label="Decrease quantity"

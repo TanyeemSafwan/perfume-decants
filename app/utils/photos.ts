@@ -2,6 +2,7 @@
 export const photos = {
   hero: '1622618991746-fe6004db3a47',
   about: '1624824022425-c40966b056da',
+  pour: '1733660227168-444e3c751a1e',
 }
 
 const collectionPhotos: Record<string, string> = {

@@ -1,23 +1,26 @@
 <script setup lang="ts">
 const config = useRuntimeConfig().public
+const { formatMoney } = useMoney()
 
-// One large card and eight small ones fill the grid exactly.
-const { data } = await useFetch('/api/products', { query: { pageSize: 9 } })
-const { data: collectionsData } = await useFetch('/api/collections')
+const [productsRequest, collectionsRequest] = await Promise.all([
+  useFetch('/api/products', { query: { pageSize: 12 } }),
+  useFetch('/api/collections'),
+])
+const { data } = productsRequest
+const { data: collectionsData } = collectionsRequest
+useShopDown(productsRequest, collectionsRequest)
+// Loaded in the browser so that it never holds up the page.
+const { data: delivery } = useFetch('/api/delivery', { key: 'home-delivery', server: false, lazy: true })
 
-const headline = ['Wear the', 'perfume', 'before you', 'buy the bottle']
+const products = computed(() => (data.value?.items ?? []) as any[])
+const pourable = computed(() => products.value.filter((p) => sizesOf(p).length))
 
-const promises = [
-  { title: 'Authentic bottles only', text: 'Poured from retail-bought originals' },
-  { title: 'Cash on Delivery', text: 'No advance payment' },
-  { title: 'We call to confirm', text: 'Before anything ships' },
-  { title: 'Delivery in 2–4 days', text: 'Anywhere in Bangladesh' },
-]
-
-const steps = [
-  { title: 'Pick your sizes', text: 'Choose a perfume and how many ml you want. Each one shows its own sizes and prices.' },
-  { title: 'Tell us where', text: 'Add your name, phone and address. No account needed.' },
-  { title: 'Pay at the door', text: 'We call to confirm, then your decants arrive in 2–4 days. Pay the courier in cash.' },
+const headline = ['Wear the perfume', 'before you buy', 'the bottle']
+// Pictures sit inside the sentence, in place of words.
+const sentence = [
+  ...'We open real bottles,'.split(' '), { photo: photos.hero },
+  ...'pour a few ml by hand'.split(' '), { photo: photos.pour },
+  ...'and bring them to your door. You pay when they arrive.'.split(' '),
 ]
 
 useSeoMeta({
@@ -32,123 +35,110 @@ useSeoMeta({
 
 <template>
   <div>
-    <!-- Hero: the page takes the colour of the paper in the photograph, so the two run together. -->
-    <section class="relative overflow-hidden bg-paper-gold">
-      <div class="wrap relative z-10 pb-6 pt-12 sm:pt-16 lg:flex lg:min-h-[min(82svh,760px)] lg:items-center lg:py-16">
-        <div class="max-w-[42rem]">
-          <h1 class="font-display text-[2.5rem] leading-[1.02] sm:text-6xl xl:text-7xl">
-            <span v-for="(line, i) in headline" :key="line" class="enter block" :style="{ '--i': i }">{{ `${line} ` }}</span>
-          </h1>
-          <p class="enter mt-6 max-w-md text-lg leading-snug" :style="{ '--i': 4 }">Creed, Dior, Tom Ford and more, poured from authentic bottles into vials from 1 ml.</p>
-          <div class="enter mt-8 flex flex-wrap gap-3" :style="{ '--i': 5 }">
-            <NuxtLink to="/perfumes" class="press inline-flex min-h-[54px] items-center bg-ink px-8 font-semibold text-white hover:bg-gold-soft">Shop perfumes</NuxtLink>
-            <NuxtLink to="/order" class="press inline-flex min-h-[54px] items-center border border-ink px-8 font-semibold hover:bg-ink hover:text-white">Quick order</NuxtLink>
-          </div>
-        </div>
-      </div>
-      <img
-        :src="unsplash(photos.hero, 1600)"
-        :srcset="[800, 1200, 1600, 2400].map((w) => `${unsplash(photos.hero, w)} ${w}w`).join(', ')"
-        sizes="(min-width: 1024px) 72vw, 100vw" alt="Perfume bottles lying in warm sunlight" fetchpriority="high"
-        class="hero-photo aspect-[5/4] w-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[72%]"
-      >
-    </section>
-
-    <!-- Promises -->
-    <section class="border-b border-line" aria-label="Why order here">
-      <ul class="wrap grid grid-cols-2 gap-x-6 gap-y-5 py-7 lg:grid-cols-4">
-        <li v-for="p in promises" :key="p.title">
-          <p class="font-semibold">{{ p.title }}</p>
-          <p class="text-sm text-mute">{{ p.text }}</p>
-        </li>
-      </ul>
-    </section>
-
-    <!-- Popular -->
-    <section v-if="data?.items?.length" class="wrap py-16 sm:py-24">
-      <div v-reveal class="mb-8 flex flex-col gap-4 sm:mb-10 lg:flex-row lg:items-end lg:justify-between">
-        <h2 class="font-display text-3xl leading-tight sm:text-5xl">Popular perfumes</h2>
-        <nav class="flex gap-6 text-sm font-medium" aria-label="Shop by">
-          <NuxtLink to="/perfumes?gender=men" class="link py-2">Men</NuxtLink>
-          <NuxtLink to="/perfumes?gender=women" class="link py-2">Women</NuxtLink>
-          <NuxtLink to="/perfumes?gender=unisex" class="link py-2">Unisex</NuxtLink>
-          <NuxtLink to="/perfumes" class="link py-2">View all</NuxtLink>
-        </nav>
-      </div>
-      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-        <ProductCard v-for="(p, i) in data.items" :key="p.id" v-reveal="i % 4" :product="p" :large="i === 0" />
-      </div>
-    </section>
-
-    <SizeGuide />
-
-    <!-- Collections -->
-    <section v-if="collectionsData?.items?.length" class="wrap py-16 sm:py-24">
-      <h2 v-reveal class="mb-8 font-display text-3xl leading-tight sm:mb-10 sm:text-5xl">Collections</h2>
-      <div class="grid gap-x-6 gap-y-10 md:grid-cols-4">
-        <NuxtLink
-          v-for="(c, i) in collectionsData.items" :key="c.slug" v-reveal="i % 3" :to="`/collections/${c.slug}`"
-          class="group block" :class="i % 3 === 0 ? 'md:col-span-2' : ''"
+    <!-- Hero: the picture on one side, the pouring tool on the other. The header floats over both. -->
+    <div class="-mt-[68px] grid gap-3 px-3 lg:min-h-[min(calc(100svh-24px),900px)]" :class="pourable.length ? 'lg:grid-cols-[1.7fr_1fr]' : ''">
+      <section class="panel relative isolate flex min-h-[640px] sm:min-h-[760px] flex-col justify-between bg-paper-gold px-5 pb-5 pt-28 sm:px-10 sm:pb-10 lg:min-h-0 lg:pt-32">
+        <img
+          :src="unsplash(photos.hero, 1600)"
+          :srcset="[800, 1200, 1600, 2400].map((w) => `${unsplash(photos.hero, w)} ${w}w`).join(', ')"
+          sizes="(min-width: 1024px) 63vw, 100vw" alt="Perfume bottles lying in warm sunlight" fetchpriority="high"
+          class="hero-photo absolute inset-x-0 bottom-0 -z-10 h-[68%] w-full lg:h-[62%] object-cover"
         >
-          <div class="aspect-[4/3] overflow-hidden bg-surface md:aspect-auto md:h-[clamp(320px,38vw,540px)]">
-            <img
-              :src="collectionPhoto(c, i, 1200)" :alt="`${c.name} collection`" loading="lazy"
-              class="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
-            >
+        <div>
+        <h1 class="font-display text-[length:min(calc((100vw-64px)/10.1),3.6rem)] leading-[1] lg:text-[clamp(3rem,4.9vw,5rem)]">
+          <span v-for="(line, i) in headline" :key="line" class="enter block" :style="{ '--i': i }">{{ `${line} ` }}</span>
+        </h1>
+        <p class="enter mt-4 max-w-[13rem] font-medium leading-snug sm:mt-5 sm:text-lg" :style="{ '--i': 3 }">Creed, Dior, Tom Ford and more, from 1 ml.</p>
+        </div>
+        <div class="enter" :style="{ '--i': 4 }">
+          <NuxtLink to="/perfumes" class="press inline-flex min-h-[58px] items-center gap-3 whitespace-nowrap rounded-full bg-ink pl-8 pr-2 font-semibold text-white hover:bg-gold-soft">
+            Shop perfumes <span class="flex size-[42px] items-center justify-center rounded-full bg-juice text-ink"><Icon name="lucide:arrow-right" class="size-5" /></span>
+          </NuxtLink>
+        </div>
+      </section>
+      <PourPanel v-if="pourable.length" :products="pourable" class="panel enter lg:pt-24" :style="{ '--i': 5 }" />
+    </div>
+
+    <!-- What we do, in one sentence -->
+    <section class="wrap py-24 sm:py-40">
+      <p class="say max-w-[72rem] font-display text-[2rem] leading-[1.15] sm:text-5xl sm:leading-[1.15] lg:text-7xl lg:leading-[1.12]">
+        <template v-for="(w, i) in sentence" :key="i">
+          <span v-if="typeof w === 'string'" :style="{ '--i': i }">{{ `${w} ` }}</span>
+          <img v-else :src="unsplash(w.photo, 400)" alt="" loading="lazy" class="mr-[0.22em] inline-block h-[0.86em] w-[1.9em] rounded-full object-cover align-[-0.1em]" :style="{ '--i': i }">
+        </template>
+      </p>
+    </section>
+
+    <ScentRail v-if="products.length" :products="products" />
+
+    <!-- Collections: the one you point at opens up -->
+    <section v-if="collectionsData?.items?.length" class="px-3 pt-24 sm:pt-32" aria-labelledby="collections-title">
+      <h2 id="collections-title" v-reveal class="mb-8 px-1 font-display text-4xl leading-none sm:mb-10 sm:px-5 sm:text-6xl">Pick by occasion</h2>
+      <div class="fan flex flex-col gap-3 lg:h-[560px] lg:flex-row">
+        <NuxtLink
+          v-for="(c, i) in collectionsData.items" :key="c.slug" v-reveal="i" :to="`/collections/${c.slug}`"
+          class="panel group relative isolate flex h-[300px] items-end p-3 sm:h-[380px] sm:p-4 lg:h-full"
+        >
+          <img :src="collectionPhoto(c, i, 1400)" alt="" loading="lazy" class="absolute left-1/2 top-0 -z-10 h-full w-full max-w-none -translate-x-1/2 object-cover lg:w-[49vw]">
+          <div class="flex w-full max-w-[26rem] items-center gap-4 rounded-[20px] bg-white py-3 pl-5 pr-3">
+            <div class="min-w-0 grow">
+              <h3 class="text-lg font-semibold leading-snug">{{ c.name }}</h3>
+              <p class="truncate text-sm text-mute">{{ c.description }}</p>
+            </div>
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface transition-colors group-hover:bg-juice"><Icon name="lucide:arrow-up-right" class="size-5" /></span>
           </div>
-          <h3 class="mt-4 text-xl font-medium underline-offset-4 group-hover:underline">{{ c.name }}</h3>
-          <p class="mt-1 max-w-sm text-mute">{{ c.description }}</p>
         </NuxtLink>
       </div>
     </section>
 
-    <!-- About -->
-    <section class="grid bg-surface md:grid-cols-2">
+    <!-- About and delivery -->
+    <section class="grid gap-3 px-3 pt-3 lg:grid-cols-4 lg:grid-rows-[1fr_1fr]">
       <img
-        :src="unsplash(photos.about, 1400)" alt="A man's hand holding a black perfume bottle" loading="lazy"
-        class="aspect-square h-full w-full object-cover md:aspect-auto md:min-h-[600px]"
+        v-reveal :src="unsplash(photos.about, 1400)" alt="A man's hand holding a black perfume bottle" loading="lazy"
+        class="panel aspect-square h-full w-full object-cover lg:col-span-2 lg:row-span-2"
       >
-      <div v-reveal class="flex max-w-[42rem] flex-col justify-center px-4 py-14 sm:px-8 md:px-12 lg:px-20">
+      <div v-reveal="1" class="panel flex flex-col justify-between gap-8 bg-surface p-6 sm:p-9 lg:col-span-2">
         <h2 class="font-display text-3xl leading-tight sm:text-5xl">Real bottles, filled by hand</h2>
-        <p class="mt-6 text-mute-strong sm:text-lg">A full bottle is a big spend on a scent you have only tried for a minute at a counter. A decant lets you live with it first.</p>
-        <p class="mt-4 text-mute-strong sm:text-lg">We source every bottle from verified retailers and decant by hand into clean, labelled vials. You pay only when it reaches your door.</p>
-        <NuxtLink to="/p/about" class="link mt-7 self-start py-1 font-semibold">About {{ config.storeName }}</NuxtLink>
+        <div>
+          <p class="max-w-lg text-mute-strong sm:text-lg">A full bottle is a big spend on a scent you have only tried for a minute at a counter. We buy from verified retailers and decant into clean, labelled vials, so you can live with it first.</p>
+          <NuxtLink to="/p/about" class="link mt-4 inline-block py-1 font-semibold">About {{ config.storeName }}</NuxtLink>
+        </div>
+      </div>
+      <div v-reveal="1" class="panel flex min-h-[260px] flex-col justify-between bg-juice p-6 sm:p-8">
+        <h3 class="font-display text-2xl leading-tight sm:text-3xl">Pay at the door</h3>
+        <p>No advance payment. We call to confirm before anything ships, and you pay the courier in cash.</p>
+      </div>
+      <div v-reveal="2" class="panel flex min-h-[260px] flex-col justify-between bg-cognac p-6 text-white sm:p-8">
+        <h3 class="font-display text-2xl leading-tight sm:text-3xl">2 to 4 days, anywhere in Bangladesh</h3>
+        <ClientOnly>
+          <p v-if="delivery" class="text-white/80">
+            <template v-for="t in delivery.shippingTiers" :key="t.label">{{ t.label }} {{ formatMoney(t.fee) }}. </template>Elsewhere {{ formatMoney(delivery.defaultShippingFee) }}.
+            <template v-if="delivery.freeShippingThreshold">Free over {{ formatMoney(delivery.freeShippingThreshold) }}.</template>
+          </p>
+        </ClientOnly>
       </div>
     </section>
 
-    <!-- Ordering and questions -->
-    <section class="wrap grid gap-x-20 gap-y-16 py-16 sm:py-24 lg:grid-cols-2">
-      <div v-reveal>
-        <h2 class="font-display text-3xl leading-tight sm:text-4xl">How ordering works</h2>
-        <ol class="mt-8 border-t border-line">
-          <li v-for="(s, i) in steps" :key="s.title" class="grid grid-cols-[3rem_1fr] border-b border-line py-6">
-            <span class="font-display text-2xl leading-none" aria-hidden="true">{{ i + 1 }}</span>
-            <div>
-              <h3 class="text-lg font-semibold leading-none">{{ s.title }}</h3>
-              <p class="mt-2.5 text-mute">{{ s.text }}</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-      <div v-reveal="1">
-        <h2 class="font-display text-3xl leading-tight sm:text-4xl">Common questions</h2>
-        <FaqList class="mt-8" />
-      </div>
+    <section class="wrap grid gap-10 py-24 sm:py-32 lg:grid-cols-[1fr_1.4fr]">
+      <h2 v-reveal class="font-display text-4xl leading-none sm:text-6xl">Common questions</h2>
+      <FaqList v-reveal="1" />
     </section>
   </div>
 </template>
 
 <style scoped>
-/* Mirrored so the empty sunlit paper sits behind the headline, then faded into the page colour. */
+/* Mirrored so the empty sunlit paper sits on the left, then faded into the panel's colour. */
 .hero-photo {
   scale: -1 1;
-  animation: settle 1400ms var(--ease-out-soft);
+  object-position: 30% 35%;
   mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  animation: settle 1400ms var(--ease-out-soft);
 }
 @keyframes settle {
   from { transform: scale(1.04); }
 }
 @media (min-width: 1024px) {
-  .hero-photo { mask-image: linear-gradient(to left, transparent, #000 45%); }
+  .fan > a { flex: 1 1 0; transition: flex-grow 700ms var(--ease-out-soft); }
+  .fan:not(:hover, :focus-within) > a:first-child, .fan > a:hover, .fan > a:focus-visible { flex-grow: 1.9; }
 }
 </style>

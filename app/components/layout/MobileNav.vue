@@ -1,28 +1,31 @@
 <script setup lang="ts">
-type Link = { label: string; to: string }
-defineProps<{ modelValue: boolean; shop: Link[]; help: Link[] }>()
-const emit = defineEmits<{ 'update:modelValue': [boolean] }>()
+const open = defineModel<boolean>({ required: true })
 const config = useRuntimeConfig().public
-
-function close() {
-  emit('update:modelValue', false)
-}
+const shop = [
+  { label: 'All perfumes', to: '/perfumes' },
+  { label: 'For men', to: '/perfumes?gender=men' },
+  { label: 'For women', to: '/perfumes?gender=women' },
+  { label: 'Unisex', to: '/perfumes?gender=unisex' },
+  { label: 'Quick order', to: '/order' },
+]
+const help = [
+  { label: 'Track an order', to: '/track' },
+  { label: 'Common questions', to: '/p/faq' },
+  { label: 'About us', to: '/p/about' },
+]
 </script>
 
 <template>
-  <AppSheet :model-value="modelValue" title="Menu" side="right" @update:model-value="close">
-    <nav class="flex flex-col px-5 py-4">
+  <AppSheet v-model="open" title="Menu" side="right">
+    <nav class="flex flex-col px-6 pb-8 pt-3">
       <NuxtLink
-        v-for="link in shop" :key="link.to" :to="link.to"
-        class="flex min-h-[56px] items-center font-display text-2xl"
-        @click="close"
+        v-for="(link, i) in shop" :key="link.to" :to="link.to" class="enter flex min-h-[60px] items-center font-display text-3xl" :style="{ '--i': i }"
+        @click="open = false"
       >{{ link.label }}</NuxtLink>
-      <div class="mt-4 flex flex-col border-t border-line pt-4">
-        <NuxtLink v-for="link in help" :key="link.to" :to="link.to" class="flex min-h-[48px] items-center" @click="close">{{ link.label }}</NuxtLink>
-        <NuxtLink to="/p/about" class="flex min-h-[48px] items-center" @click="close">About us</NuxtLink>
-        <a :href="`tel:${config.storePhone}`" class="flex min-h-[48px] items-center gap-2">
-          <Icon name="lucide:phone" class="size-4" /> {{ config.storePhone }}
-        </a>
+      <div class="enter mt-6 rounded-card bg-surface px-5 py-3" :style="{ '--i': 5 }">
+        <NuxtLink v-for="link in help" :key="link.to" :to="link.to" class="flex min-h-[48px] items-center font-medium" @click="open = false">{{ link.label }}</NuxtLink>
+        <a v-if="config.messengerUrl" :href="config.messengerUrl" target="_blank" rel="noopener" class="flex min-h-[48px] items-center gap-2 font-medium"><Icon name="lucide:message-circle" class="size-4" /> Message us</a>
+        <a :href="`tel:${config.storePhone}`" class="flex min-h-[48px] items-center gap-2 font-medium"><Icon name="lucide:phone" class="size-4" /> {{ config.storePhone }}</a>
       </div>
     </nav>
   </AppSheet>

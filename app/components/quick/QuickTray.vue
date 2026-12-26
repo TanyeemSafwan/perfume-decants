@@ -14,7 +14,7 @@ const emit = defineEmits<{ confirm: [] }>()
   -->
   <div
     v-show="!cart.isEmpty"
-    class="fixed bottom-0 inset-x-0 z-30 border-t border-line-strong bg-white p-3 pb-safe flex items-center gap-3"
+    class="fixed inset-x-3 bottom-3 z-30 flex h-[68px] items-center gap-3 rounded-full bg-white p-1.5 pl-6 shadow-[0_10px_34px_-8px_#22130a80] ring-1 ring-ink/5"
   >
     <div class="grow min-w-0">
       <p class="text-sm text-mute">{{ cart.itemCount }} item{{ cart.itemCount > 1 ? 's' : '' }} selected</p>

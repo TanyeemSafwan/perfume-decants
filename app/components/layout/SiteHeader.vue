@@ -1,67 +1,46 @@
 <script setup lang="ts">
 const config = useRuntimeConfig().public
-const route = useRoute()
 const cart = useCartStore()
-const cartOpen = useCartSheetState()
+const bag = useCartSheetState()
 const menuOpen = ref(false)
 
-const shopLinks = [
-  { label: 'Men', to: '/perfumes?gender=men', gender: 'men' },
-  { label: 'Women', to: '/perfumes?gender=women', gender: 'women' },
-  { label: 'Unisex', to: '/perfumes?gender=unisex', gender: 'unisex' },
-  { label: 'All perfumes', to: '/perfumes', gender: '' },
-]
-const helpLinks = [
+const links = [
+  { label: 'Perfumes', to: '/perfumes' },
   { label: 'Quick order', to: '/order' },
   { label: 'Track order', to: '/track' },
+  { label: 'About', to: '/p/about' },
 ]
-const isActive = (gender: string) => route.path === '/perfumes' && String(route.query.gender ?? '') === gender
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 h-16 border-b border-line bg-bg">
-    <div class="wrap relative flex h-full items-center">
-      <button
-        type="button" aria-label="Open menu" :aria-expanded="menuOpen"
-        class="-ml-3 flex size-11 items-center justify-center lg:hidden"
-        @click="menuOpen = true"
-      >
-        <Icon name="lucide:menu" class="size-5" />
-      </button>
+  <header class="sticky top-5 z-40 mx-5 mt-5 sm:mx-auto sm:w-[calc(100%-2.5rem)] sm:max-w-[72rem]">
+    <div class="relative flex h-[60px] items-center overflow-hidden rounded-full bg-white/90 pl-6 pr-2 shadow-[0_6px_28px_-10px_#22130a4d] ring-1 ring-ink/5 backdrop-blur-xl">
+      <NuxtLink to="/" class="whitespace-nowrap font-display text-lg leading-none">{{ config.storeName }}</NuxtLink>
 
-      <NuxtLink to="/" class="whitespace-nowrap font-display text-lg leading-none sm:text-xl">{{ config.storeName }}</NuxtLink>
-
-      <nav class="ml-12 hidden h-full gap-8 lg:flex" aria-label="Shop">
+      <nav class="absolute left-1/2 hidden -translate-x-1/2 gap-1 lg:flex" aria-label="Main">
         <NuxtLink
-          v-for="link in shopLinks" :key="link.to" :to="link.to"
-          class="nav-link flex items-center text-sm font-medium"
-          active-class="" exact-active-class=""
-          :class="isActive(link.gender) ? 'is-active' : ''"
+          v-for="link in links" :key="link.to" :to="link.to"
+          class="press flex min-h-[42px] items-center rounded-full px-4 text-sm font-medium hover:bg-surface" active-class="!bg-surface-raised"
         >{{ link.label }}</NuxtLink>
       </nav>
 
-      <div class="ml-auto flex h-full items-center">
-        <nav class="mr-4 hidden h-full gap-8 lg:flex" aria-label="Orders">
-          <NuxtLink
-            v-for="link in helpLinks" :key="link.to" :to="link.to"
-            class="nav-link flex items-center text-sm font-medium"
-            active-class="is-active"
-          >{{ link.label }}</NuxtLink>
-        </nav>
+      <div class="ml-auto flex items-center gap-1">
         <HeaderSearch />
-        <button type="button" aria-label="Open bag" class="press relative -mr-3 flex size-11 items-center justify-center hover:bg-surface" @click="cartOpen.open()">
-          <Icon name="lucide:shopping-bag" class="size-5" />
-          <ClientOnly>
-            <span
-              v-if="cart.itemCount > 0" :key="cart.itemCount"
-              class="pop absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-juice px-1 text-[11px] font-semibold leading-none"
-            >{{ cart.itemCount > 9 ? '9+' : cart.itemCount }}</span>
-          </ClientOnly>
+        <a
+          v-if="config.messengerUrl" :href="config.messengerUrl" target="_blank" rel="noopener" aria-label="Message us on Messenger"
+          class="press mr-1 hidden size-11 items-center justify-center rounded-full hover:bg-surface lg:flex"
+        ><Icon name="lucide:message-circle" class="size-5" /></a>
+        <button type="button" class="press hidden h-11 items-center gap-2 rounded-full bg-ink pl-5 pr-2 text-sm font-semibold text-white hover:bg-gold-soft lg:flex" @click="bag.open()">
+          Bag
+          <span class="flex h-7 min-w-7 items-center justify-center rounded-full bg-juice px-2 text-ink"><ClientOnly><span :key="cart.itemCount" class="pop">{{ cart.itemCount }}</span><template #fallback>0</template></ClientOnly></span>
+        </button>
+        <button type="button" aria-label="Open menu" :aria-expanded="menuOpen" class="press flex size-11 items-center justify-center rounded-full bg-surface lg:hidden" @click="menuOpen = true">
+          <Icon name="lucide:menu" class="size-5" />
         </button>
       </div>
     </div>
   </header>
 
-  <MobileNav v-model="menuOpen" :shop="shopLinks" :help="helpLinks" />
+  <MobileNav v-model="menuOpen" />
   <CartSheet />
 </template>

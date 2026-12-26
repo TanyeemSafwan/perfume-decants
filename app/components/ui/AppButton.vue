@@ -1,6 +1,6 @@
 <script setup lang="ts">
 withDefaults(defineProps<{
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  variant?: 'primary' | 'secondary' | 'juice' | 'clear' | 'ghost' | 'danger'
   size?: 'sm' | 'md' | 'lg'
   block?: boolean
   loading?: boolean
@@ -18,6 +18,8 @@ withDefaults(defineProps<{
 const variants: Record<string, string> = {
   primary: 'bg-gold text-white border border-gold hover:bg-gold-soft hover:border-gold-soft',
   secondary: 'bg-transparent text-ink border border-line-strong hover:border-ink',
+  juice: 'bg-juice text-ink border border-juice hover:bg-white hover:border-white',
+  clear: 'bg-white/12 text-white border border-transparent hover:bg-white/22',
   ghost: 'bg-transparent text-mute border border-transparent hover:text-ink',
   danger: 'bg-danger text-white border border-danger hover:brightness-110',
 }

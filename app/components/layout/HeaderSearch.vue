@@ -36,22 +36,22 @@ onUnmounted(() => document.removeEventListener('pointerdown', onPointerDown))
   <div ref="root" @focusout="onFocusOut" @keydown.esc="close(true)">
     <button
       ref="toggle" type="button" aria-label="Search perfumes" :aria-expanded="open"
-      class="press flex size-11 items-center justify-center hover:bg-surface" @click="show"
+      class="press flex size-11 items-center justify-center rounded-full hover:bg-surface" @click="show"
     >
       <Icon name="lucide:search" class="size-5" />
     </button>
 
     <Transition name="search">
-      <form v-if="open" role="search" class="absolute inset-y-0 right-0 z-10 flex w-full items-center bg-bg px-4 sm:w-[30rem] sm:px-8" @submit.prevent="submit">
+      <form v-if="open" role="search" class="absolute inset-y-0 right-0 z-10 flex w-full items-center rounded-full bg-white pl-2 pr-2 sm:w-[28rem]" @submit.prevent="submit">
         <label class="relative grow">
           <span class="sr-only">Search perfumes or brands</span>
           <Icon name="lucide:search" class="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-mute" />
           <input
             ref="field" v-model="text" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search perfumes or brands"
-            class="h-11 w-full border border-line-strong bg-white pl-11 pr-3 outline-none placeholder:text-mute focus:border-ink"
+            class="h-11 w-full rounded-full border border-transparent bg-surface pl-11 pr-3 outline-none placeholder:text-mute"
           >
         </label>
-        <button type="button" aria-label="Close search" class="press -mr-3 flex size-11 shrink-0 items-center justify-center" @click="close(true)">
+        <button type="button" aria-label="Close search" class="press ml-1 flex size-11 shrink-0 items-center justify-center" @click="close(true)">
           <Icon name="lucide:x" class="size-5" />
         </button>
       </form>
