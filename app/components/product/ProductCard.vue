@@ -1,31 +1,29 @@
 <script setup lang="ts">
-const props = defineProps<{ product: any }>()
+const props = defineProps<{ product: any; large?: boolean }>()
 const { formatMoney } = useMoney()
 
-const availableVariants = computed(() => props.product.variants.filter((v: any) => v.isAvailable))
-const minPrice = computed(() => Math.min(...availableVariants.value.map((v: any) => v.price)))
-const sizeRange = computed(() => {
-  const sizes = availableVariants.value.map((v: any) => v.sizeMl)
-  return sizes.length > 1 ? `${Math.min(...sizes)}–${Math.max(...sizes)} ml` : `${sizes[0]} ml`
-})
+const available = computed(() => props.product.variants.filter((v: any) => v.isAvailable))
+const minPrice = computed(() => Math.min(...available.value.map((v: any) => v.price)))
+const sizes = computed(() => available.value.map((v: any) => v.sizeMl).sort((a: number, b: number) => a - b).join(', '))
 const family = computed(() => scentFamily(props.product.notes))
 </script>
 
 <template>
-  <NuxtLink :to="`/perfumes/${product.slug}`" class="group block min-w-0">
+  <!-- A large card fills a two-by-two block, so its picture stretches to match its neighbours. -->
+  <NuxtLink :to="`/perfumes/${product.slug}`" class="group flex min-w-0 flex-col" :class="large ? 'col-span-2 lg:row-span-2' : ''">
     <PerfumeArt
-      class="aspect-[4/5] rounded-card [&_.vial]:transition-transform [&_.vial]:duration-300 motion-safe:group-hover:[&_.vial]:-translate-y-2"
+      class="[&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out motion-safe:group-hover:[&_img]:scale-[1.03]"
+      :class="large ? 'aspect-square lg:aspect-auto lg:min-h-0 lg:grow' : 'aspect-[4/5]'"
       :brand="product.brand" :name="product.name" :family="family" :photo="mainPhoto(product)"
     />
-    <div class="mt-3 flex flex-col gap-x-3 sm:flex-row sm:items-start sm:justify-between">
-      <div class="min-w-0">
-        <h3 class="font-display text-lg leading-tight group-hover:underline underline-offset-4">{{ product.name }}</h3>
-        <p class="text-sm text-mute">{{ product.brand }} · {{ families[family].label }}</p>
-      </div>
-      <p class="shrink-0 text-sm sm:text-right">
-        <span class="font-semibold">{{ formatMoney(minPrice) }}+</span>
-        <span class="ml-1.5 text-mute sm:ml-0 sm:block">{{ sizeRange }}</span>
+    <div class="pt-3">
+      <p class="truncate text-sm text-mute">{{ product.brand }}</p>
+      <h3 class="mt-0.5 font-medium leading-snug underline-offset-4 group-hover:underline" :class="large ? 'text-xl' : 'text-base sm:text-lg'">{{ product.name }}</h3>
+      <p v-if="available.length" class="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm">
+        <span class="font-semibold">From {{ formatMoney(minPrice) }}</span>
+        <span class="text-mute">{{ sizes }} ml</span>
       </p>
+      <p v-else class="mt-1 text-sm text-mute">Sold out</p>
     </div>
   </NuxtLink>
 </template>

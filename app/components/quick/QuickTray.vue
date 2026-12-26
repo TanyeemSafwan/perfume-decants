@@ -14,11 +14,11 @@ const emit = defineEmits<{ confirm: [] }>()
   -->
   <div
     v-show="!cart.isEmpty"
-    class="fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-gold/30 p-3 pb-safe flex items-center gap-3"
+    class="fixed bottom-0 inset-x-0 z-30 border-t border-line-strong bg-white p-3 pb-safe flex items-center gap-3"
   >
     <div class="grow min-w-0">
-      <p class="text-xs text-mute">{{ cart.itemCount }} item{{ cart.itemCount > 1 ? 's' : '' }} selected</p>
-      <p class="text-gold font-medium">{{ formatMoney(cart.subtotal) }}</p>
+      <p class="text-sm text-mute">{{ cart.itemCount }} item{{ cart.itemCount > 1 ? 's' : '' }} selected</p>
+      <p class="text-lg font-semibold leading-tight">{{ formatMoney(cart.subtotal) }}</p>
     </div>
     <AppButton size="lg" @click="emit('confirm')">
       Confirm order

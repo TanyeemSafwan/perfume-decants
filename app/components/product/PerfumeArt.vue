@@ -13,7 +13,7 @@ const tone = computed(() => families[(props.family as Family) || 'fresh'] ?? fam
 </script>
 
 <template>
-  <div class="relative overflow-hidden" :style="{ backgroundColor: tone.field }">
+  <div class="relative overflow-hidden" :class="photo ? 'bg-surface' : ''" :style="photo ? undefined : { backgroundColor: tone.field }">
     <img v-if="photo" :src="photo" :alt="`${brand} ${name}`" class="absolute inset-0 h-full w-full object-cover" loading="lazy">
     <DecantVial
       v-else

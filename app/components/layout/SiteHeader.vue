@@ -1,50 +1,69 @@
 <script setup lang="ts">
 const config = useRuntimeConfig().public
+const route = useRoute()
 const cart = useCartStore()
 const cartOpen = useCartSheetState()
 const menuOpen = ref(false)
 
-const navLinks = [
-  { label: 'All perfumes', to: '/perfumes' },
+const shopLinks = [
+  { label: 'Men', to: '/perfumes?gender=men', gender: 'men' },
+  { label: 'Women', to: '/perfumes?gender=women', gender: 'women' },
+  { label: 'Unisex', to: '/perfumes?gender=unisex', gender: 'unisex' },
+  { label: 'All perfumes', to: '/perfumes', gender: '' },
+]
+const helpLinks = [
   { label: 'Quick order', to: '/order' },
   { label: 'Track order', to: '/track' },
 ]
+const isActive = (gender: string) => route.path === '/perfumes' && String(route.query.gender ?? '') === gender
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 h-16 border-b border-line bg-bg/95 backdrop-blur">
-    <div class="mx-auto flex h-full max-w-6xl items-center gap-2 px-4 sm:px-6">
+  <header class="sticky top-0 z-40 h-16 border-b border-line bg-bg">
+    <div class="wrap flex h-full items-center">
       <button
         type="button" aria-label="Open menu" :aria-expanded="menuOpen"
-        class="-ml-2 flex size-11 items-center justify-center md:hidden"
+        class="-ml-3 flex size-11 items-center justify-center lg:hidden"
         @click="menuOpen = true"
       >
         <Icon name="lucide:menu" class="size-5" />
       </button>
 
-      <NuxtLink to="/" class="font-display text-xl font-extrabold leading-none whitespace-nowrap">{{ config.storeName }}</NuxtLink>
+      <NuxtLink to="/" class="whitespace-nowrap font-display text-lg leading-none sm:text-xl">{{ config.storeName }}</NuxtLink>
 
-      <nav class="ml-10 hidden gap-7 md:flex" aria-label="Main">
+      <nav class="ml-12 hidden h-full gap-8 lg:flex" aria-label="Shop">
         <NuxtLink
-          v-for="link in navLinks" :key="link.to" :to="link.to"
-          class="text-sm text-mute-strong hover:text-ink"
-          active-class="!text-ink underline underline-offset-8 decoration-ink decoration-2"
+          v-for="link in shopLinks" :key="link.to" :to="link.to"
+          class="flex items-center border-b-2 pt-0.5 text-sm font-medium transition-colors"
+          active-class="" exact-active-class=""
+          :class="isActive(link.gender) ? 'border-ink' : 'border-transparent hover:border-juice'"
         >{{ link.label }}</NuxtLink>
       </nav>
 
-      <NuxtLink to="/order" class="ml-auto hidden rounded-btn bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-gold-soft md:block">Order now</NuxtLink>
-      <button type="button" aria-label="Open bag" class="relative ml-auto flex size-11 md:ml-1 items-center justify-center" @click="cartOpen.open()">
-        <Icon name="lucide:shopping-bag" class="size-5" />
-        <ClientOnly>
-          <span
-            v-if="cart.itemCount > 0"
-            class="absolute right-0 top-1 flex size-4 items-center justify-center rounded-full bg-gold text-xs leading-none text-white"
-          >{{ cart.itemCount > 9 ? '9+' : cart.itemCount }}</span>
-        </ClientOnly>
-      </button>
+      <div class="ml-auto flex h-full items-center">
+        <nav class="mr-4 hidden h-full gap-8 lg:flex" aria-label="Orders">
+          <NuxtLink
+            v-for="link in helpLinks" :key="link.to" :to="link.to"
+            class="flex items-center border-b-2 border-transparent pt-0.5 text-sm font-medium transition-colors hover:border-juice"
+            active-class="!border-ink"
+          >{{ link.label }}</NuxtLink>
+        </nav>
+        <NuxtLink to="/perfumes#search" aria-label="Search perfumes" class="flex size-11 items-center justify-center hover:bg-surface">
+          <Icon name="lucide:search" class="size-5" />
+        </NuxtLink>
+        <button type="button" aria-label="Open bag" class="relative -mr-3 flex size-11 items-center justify-center hover:bg-surface" @click="cartOpen.open()">
+          <Icon name="lucide:shopping-bag" class="size-5" />
+          <ClientOnly>
+            <span
+              v-if="cart.itemCount > 0"
+              class="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-juice px-1 text-[11px] font-semibold leading-none"
+            >{{ cart.itemCount > 9 ? '9+' : cart.itemCount }}</span>
+          </ClientOnly>
+        </button>
+      </div>
     </div>
   </header>
 
-  <MobileNav v-model="menuOpen" :links="navLinks" />
+  <MobileNav v-model="menuOpen" :shop="shopLinks" :help="helpLinks" />
   <CartSheet />
 </template>

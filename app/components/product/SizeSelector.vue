@@ -4,24 +4,24 @@ const emit = defineEmits<{ 'update:modelValue': [string] }>()
 const { formatMoney } = useMoney()
 
 const available = computed(() => props.variants.filter((v) => v.isAvailable))
+const largest = computed(() => Math.max(...available.value.map((v) => v.sizeMl)))
 </script>
 
 <template>
-  <!-- Each size is drawn as a vial whose height grows with its ml. -->
-  <div class="flex flex-wrap items-stretch gap-2" role="group" aria-label="Size">
+  <!-- The gauge in each button shows that size's share of the largest one. -->
+  <div class="grid gap-2 sm:grid-cols-4" :class="available.length % 3 === 1 ? 'grid-cols-2' : 'grid-cols-3'" role="group" aria-label="Size">
     <button
       v-for="v in available" :key="v.id"
       type="button" :aria-pressed="modelValue === v.id"
-      class="flex min-w-[4.5rem] flex-col items-center justify-end rounded-btn border px-3 pb-2 pt-3 transition-colors"
-      :class="modelValue === v.id ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink hover:border-ink'"
+      class="relative flex min-h-[96px] flex-col items-start justify-between border p-3 pr-7 text-left transition-colors"
+      :class="modelValue === v.id ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
       @click="emit('update:modelValue', v.id)"
     >
-      <span class="flex flex-col items-center" aria-hidden="true">
-        <span class="h-2 w-2.5 rounded-t-[2px] bg-current" />
-        <span class="w-4 rounded-b-[5px] border-[1.5px] border-current" :style="{ height: `${14 + v.sizeMl * 3.4}px` }" />
+      <span class="font-display text-xl leading-none">{{ v.sizeMl }} ml</span>
+      <span class="font-medium">{{ formatMoney(v.price) }}</span>
+      <span class="absolute inset-y-3 right-3 flex w-2.5 items-end overflow-hidden rounded-b-full border border-t-0" :class="modelValue === v.id ? 'border-white/50' : 'border-line-strong'" aria-hidden="true">
+        <span class="w-full bg-juice" :style="{ height: `${(v.sizeMl / largest) * 92}%` }" />
       </span>
-      <span class="mt-2 font-display text-base leading-none">{{ v.sizeMl }} ml</span>
-      <span class="mt-1 text-xs opacity-75">{{ formatMoney(v.price) }}</span>
     </button>
   </div>
 </template>

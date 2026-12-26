@@ -79,36 +79,37 @@ onMounted(() => {
 })
 
 useSeoMeta({
-  title: `Quick Order — ${config.storeName}`,
+  title: `Quick order: ${config.storeName}`,
   description: 'Order perfume decants in one tap. Pick your size, add your address, done.',
 })
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 pb-32 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10 lg:pb-16">
+  <div class="wrap pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16 lg:pb-24">
     <div class="min-w-0">
-    <div class="border-b border-line py-7 sm:py-10">
-      <h1 class="font-display text-4xl leading-none sm:text-5xl">Quick order</h1>
-      <p class="mt-3 text-sm text-mute">Tap a size to add it. Cash on Delivery, we call to confirm, 2–4 days delivery.</p>
+    <div class="pb-6 pt-8 sm:pt-12">
+      <h1 class="font-display text-3xl leading-tight sm:text-5xl">Quick order</h1>
+      <p class="mt-3 max-w-lg text-mute sm:text-lg">Tap a size to add it, then fill in your address below. We call to confirm and you pay when it arrives.</p>
     </div>
 
-    <!-- Search + brand filter -->
+    <!-- Search and brands. The bar sticks only while the perfume list is on screen. -->
+    <div>
     <div class="sticky top-16 z-20 bg-bg py-3 border-b border-line">
-      <div class="relative mb-2">
-        <Icon name="lucide:search" class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-mute" />
+      <div class="relative mb-3">
+        <Icon name="lucide:search" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-mute" />
         <input
-          v-model="search" type="search" placeholder="Search perfume or brand…"
-          class="w-full bg-white border border-line rounded-btn pl-10 pr-4 py-2.5 text-sm text-paper placeholder:text-mute/60 outline-none focus:border-gold min-h-[44px]"
+          v-model="search" type="search" placeholder="Search perfumes or brands"
+          class="w-full bg-white border border-line-strong pl-12 pr-4 py-2.5 placeholder:text-mute outline-none focus:border-ink min-h-[50px]"
         >
       </div>
       <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1">
         <button
-          class="shrink-0 rounded-full border bg-white px-3.5 py-2 text-sm" :class="!activeBrand ? 'border-gold text-gold' : 'border-line text-mute'"
+          class="min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium transition-colors" :class="!activeBrand ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
           @click="activeBrand = ''"
-        >All Brands</button>
+        >All brands</button>
         <button
-          v-for="b in brands" :key="b" class="shrink-0 rounded-full border bg-white px-3.5 py-2 text-sm"
-          :class="activeBrand === b ? 'border-gold text-gold' : 'border-line text-mute'"
+          v-for="b in brands" :key="b" class="min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium transition-colors"
+          :class="activeBrand === b ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
           @click="activeBrand = b"
         >{{ b }}</button>
       </div>
@@ -125,10 +126,12 @@ useSeoMeta({
       <p v-if="filtered.length === 0" class="text-center text-mute py-12 text-sm">No perfumes match "{{ search }}".</p>
     </div>
 
+    </div>
+
     <!-- Order form -->
-    <div id="quick-order-form" class="mt-10 pt-8 border-t border-line scroll-mt-20">
-      <h2 class="font-display text-xl text-paper mb-1">Your Details</h2>
-      <p class="text-xs text-mute mb-5">No account needed. We'll call to confirm before shipping.</p>
+    <div id="quick-order-form" class="scroll-mt-20 pt-14">
+      <h2 class="mb-2 font-display text-2xl sm:text-3xl">Where should we deliver?</h2>
+      <p class="mb-7 text-mute">No account needed.</p>
 
       <form class="space-y-6" @submit.prevent="placeOrder">
         <input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
@@ -136,7 +139,7 @@ useSeoMeta({
         <OrderSummary class="lg:hidden" :district="form.district" editable />
         <p v-if="submitError" class="text-sm text-danger">{{ submitError }}</p>
         <AppButton type="submit" size="lg" block :loading="submitting" :disabled="!canSubmit">
-          Confirm Order · Cash on Delivery
+          Confirm order, pay on delivery
         </AppButton>
       </form>
     </div>
@@ -145,7 +148,7 @@ useSeoMeta({
 
     <aside class="hidden lg:block">
       <!-- Scrolls on its own when the order is longer than the screen. -->
-      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto py-7">
+      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto py-8">
         <OrderSummary :district="form.district" editable>
           <AppButton block size="lg" @click="scrollToForm">Enter delivery details</AppButton>
         </OrderSummary>

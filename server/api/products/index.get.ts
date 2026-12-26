@@ -10,7 +10,13 @@ export default defineEventHandler(async (event) => {
   const filter: Record<string, unknown> = { status: 'active' }
 
   if (q.search && typeof q.search === 'string') {
-    filter.$text = { $search: q.search }
+    // Every word must appear in the name or brand. Escaped, so symbols are searched for literally.
+    const words = q.search.slice(0, 60).trim().split(/\s+/).filter(Boolean)
+    filter.$and = words.map((word) => {
+      const match = { $regex: word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' }
+      return { $or: [{ name: match }, { brand: match }] }
+    })
+    if (!words.length) delete filter.$and
   }
   if (q.brand) filter.brand = Array.isArray(q.brand) ? { $in: q.brand } : q.brand
   if (q.gender) filter.gender = q.gender

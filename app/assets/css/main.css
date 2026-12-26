@@ -1,31 +1,35 @@
 @import "tailwindcss";
 
 /*
-  Decant-label design: white ground and black ink, with colour coming from each
-  perfume's scent family (app/utils/scent.ts). Small corners, like printed labels.
+  The colours come from perfume itself: golden juice, and the deep brown of the
+  amber glass that protects it. White everywhere products are sold.
 */
 @theme {
-  --color-ink: #141312;
+  --color-ink: #22130a;
+  --color-cognac: #311707;
+  --color-juice: #eba53d;
+  --color-paper-gold: #e0b069;
   --color-bg: #ffffff;
-  --color-surface: #f4f3f0;
-  --color-surface-raised: #e9e7e2;
-  --color-line: #1413121f;
-  --color-line-strong: #14131240;
-  --color-mute: #66645f;
-  --color-mute-strong: #3f3d39;
-  --color-paper: #141312;
-  --color-gold: #141312;
-  --color-gold-soft: #383632;
+  --color-surface: #f5f3f1;
+  --color-surface-raised: #e9e5e1;
+  --color-line: #22130a24;
+  --color-line-strong: #22130a5c;
+  --color-mute: #6d5f56;
+  --color-mute-strong: #47382e;
+  --color-paper: #22130a;
+  --color-gold: #22130a;
+  --color-gold-soft: #4a2c18;
   --color-danger: #b3291f;
   --color-success: #1d6b45;
   --color-inverse: #0a0a0a;
   --color-inverse-surface: #171717;
 
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Anek Bangla draws the taka sign, which Zalando Sans does not have. */
+  --font-display: "Zalando Sans Expanded", "Anek Bangla", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Zalando Sans", "Anek Bangla", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 4px;
-  --radius-btn: 4px;
+  --radius-card: 0px;
+  --radius-btn: 0px;
 }
 
 html {
@@ -42,11 +46,10 @@ body {
 }
 
 ::selection {
-  background-color: var(--color-gold);
-  color: #ffffff;
+  background-color: var(--color-juice);
+  color: var(--color-ink);
 }
 
-/* 2px focus ring in the accent, as the house motion system specifies. */
 :focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
@@ -65,9 +68,27 @@ body {
 @layer components {
   .font-display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.035em;
   }
+
+  /* The one page width and side margin every storefront section shares. */
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 84rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .wrap { padding-inline: 2rem; }
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .link:hover { text-decoration-thickness: 2px; }
 }
 
 /* Safe-area padding helper for sticky bottom bars on iPhone. */

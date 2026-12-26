@@ -3,10 +3,10 @@ defineProps<{ notes: { top: string[]; heart: string[]; base: string[] } }>()
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-4 text-center">
-    <div v-for="(group, label) in { Top: notes.top, Heart: notes.heart, Base: notes.base }" :key="label">
-      <p class="text-xs text-gold mb-2">{{ label }}</p>
-      <p class="text-sm text-mute-strong leading-relaxed">{{ group.join(', ') || '—' }}</p>
+  <dl class="divide-y divide-line border-y border-line">
+    <div v-for="(group, label) in { 'At first': notes.top, 'Soon after': notes.heart, 'What stays': notes.base }" :key="label" class="grid grid-cols-[8rem_1fr] gap-4 py-3.5">
+      <dt class="text-mute">{{ label }}</dt>
+      <dd class="font-medium">{{ group.join(', ') || 'Not listed' }}</dd>
     </div>
-  </div>
+  </dl>
 </template>

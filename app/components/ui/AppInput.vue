@@ -18,7 +18,7 @@ defineProps<{
     :placeholder="placeholder"
     :inputmode="inputmode"
     :autocomplete="autocomplete"
-    class="w-full bg-white border rounded-btn px-4 py-3 text-paper placeholder:text-mute/60 transition-colors duration-200 outline-none min-h-[44px]"
-    :class="error ? 'border-danger' : 'border-line focus:border-gold'"
+    class="w-full bg-white border rounded-btn px-4 py-3 text-paper placeholder:text-mute/80 transition-colors duration-200 outline-none min-h-[50px]"
+    :class="error ? 'border-danger' : 'border-line-strong focus:border-ink'"
   >
 </template>

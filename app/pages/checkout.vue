@@ -35,9 +35,9 @@ async function placeOrder() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-    <h1 class="font-display text-3xl text-paper mb-2">Checkout</h1>
-    <p class="text-sm text-mute mb-8">Cash on Delivery — pay when your decants arrive.</p>
+  <div class="wrap max-w-[72rem] py-8 sm:py-14">
+    <h1 class="font-display text-3xl leading-tight sm:text-5xl">Checkout</h1>
+    <p class="mb-10 mt-3 text-mute sm:text-lg">You pay in cash when your decants arrive. We call to confirm first.</p>
 
     <div v-if="validating" class="py-20 text-center text-mute">
       <Icon name="lucide:loader-2" class="size-6 animate-spin mx-auto mb-3" />
@@ -45,7 +45,7 @@ async function placeOrder() {
     </div>
 
     <template v-else>
-      <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
       <OrderSummary class="lg:sticky lg:top-6 lg:order-last" :district="form.district" />
 
       <form class="space-y-6" @submit.prevent="placeOrder">
@@ -57,7 +57,7 @@ async function placeOrder() {
         <p v-if="submitError" class="text-sm text-danger">{{ submitError }}</p>
 
         <AppButton type="submit" size="lg" block :loading="submitting" :disabled="!canSubmit">
-          Place Order · Cash on Delivery
+          Place order, pay on delivery
         </AppButton>
       </form>
       </div>

@@ -10,11 +10,11 @@ defineProps<{
 
 <template>
   <label class="block" :for="id">
-    <span class="text-xs text-mute-strong mb-1.5 block">
-      {{ label }}<span v-if="required" class="text-gold ml-0.5">*</span>
+    <span class="mb-1.5 block text-sm font-medium">
+      {{ label }}<span v-if="required" class="ml-0.5 text-mute">*</span>
     </span>
     <slot />
-    <span v-if="hint && !error" class="text-xs text-mute mt-1 block">{{ hint }}</span>
-    <span v-if="error" class="text-xs text-danger mt-1 block">{{ error }}</span>
+    <span v-if="hint && !error" class="text-sm text-mute mt-1.5 block">{{ hint }}</span>
+    <span v-if="error" class="text-sm text-danger mt-1.5 block">{{ error }}</span>
   </label>
 </template>

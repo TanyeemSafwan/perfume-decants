@@ -6,7 +6,7 @@ const sizeClass = computed(() => ({ sm: 'text-sm', md: 'text-base', lg: 'text-2x
 
 <template>
   <span class="inline-flex items-baseline gap-2">
-    <span class="text-gold font-medium" :class="sizeClass">{{ formatMoney(poisha) }}</span>
+    <span class="font-semibold" :class="sizeClass">{{ formatMoney(poisha) }}</span>
     <span v-if="comparePoisha && comparePoisha > poisha" class="text-mute line-through text-xs">
       {{ formatMoney(comparePoisha) }}
     </span>

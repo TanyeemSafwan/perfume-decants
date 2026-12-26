@@ -17,7 +17,7 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="modelValue" class="fixed inset-0 z-50 bg-black/60" @click="close" />
+      <div v-if="modelValue" class="fixed inset-0 z-50 bg-cognac/60" @click="close" />
     </Transition>
     <Transition :name="side === 'right' ? 'slide-right' : 'slide-up'">
       <div
@@ -25,11 +25,11 @@ onUnmounted(() => {
         class="fixed z-50 bg-bg border-line flex flex-col"
         :class="side === 'right'
           ? 'top-0 right-0 bottom-0 w-full max-w-md border-l'
-          : 'left-0 right-0 bottom-0 max-h-[85vh] border-t rounded-t-lg sm:left-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-md sm:rounded-none sm:border'"
+          : 'left-0 right-0 bottom-0 max-h-[85vh] border-t sm:left-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-md sm:rounded-none sm:border'"
       >
         <div class="flex items-center justify-between px-5 py-4 border-b border-line shrink-0">
-          <h2 class="font-display text-xl text-paper">{{ title }}</h2>
-          <button aria-label="Close" class="size-9 flex items-center justify-center text-mute hover:text-paper" @click="close">
+          <h2 class="font-display text-xl">{{ title }}</h2>
+          <button aria-label="Close" class="-mr-3 size-11 flex items-center justify-center text-mute hover:text-paper" @click="close">
             <Icon name="lucide:x" class="size-5" />
           </button>
         </div>

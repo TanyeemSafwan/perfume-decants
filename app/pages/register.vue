@@ -24,11 +24,11 @@ async function register() {
 
 <template>
   <div class="max-w-sm mx-auto px-4 py-16">
-    <h1 class="font-display text-3xl text-paper mb-2 text-center">Create Account</h1>
-    <p class="text-sm text-mute text-center mb-8">Optional — guest checkout works just as well.</p>
+    <h1 class="font-display text-3xl leading-tight sm:text-4xl mb-2 text-center">Create an account</h1>
+    <p class="text-mute text-center mb-8">Optional. It saves your order history.</p>
     <form class="space-y-4" @submit.prevent="register">
-      <AppField label="Full Name" required><AppInput v-model="form.name" /></AppField>
-      <AppField label="Phone Number" required>
+      <AppField label="Full name" required><AppInput v-model="form.name" /></AppField>
+      <AppField label="Phone number" required>
         <AppInput v-model="form.phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" />
       </AppField>
       <AppField label="Email (optional)"><AppInput v-model="form.email" type="email" /></AppField>
@@ -36,10 +36,10 @@ async function register() {
         <AppInput v-model="form.password" type="password" autocomplete="new-password" />
       </AppField>
       <p v-if="error" class="text-sm text-danger">{{ error }}</p>
-      <AppButton type="submit" block :loading="loading" :disabled="!canSubmit">Create Account</AppButton>
+      <AppButton type="submit" block :loading="loading" :disabled="!canSubmit">Create account</AppButton>
     </form>
-    <p class="text-xs text-mute text-center mt-6">
-      Already have an account? <NuxtLink to="/login" class="text-gold">Log in</NuxtLink>
+    <p class="text-sm text-mute text-center mt-6">
+      Already have an account? <NuxtLink to="/login" class="text-ink">Log in</NuxtLink>
     </p>
   </div>
 </template>

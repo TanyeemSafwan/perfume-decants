@@ -24,9 +24,9 @@ function timeFor(stage: string) {
         <div class="flex flex-col items-center">
           <div
             class="size-3 rounded-full border-2 shrink-0"
-            :class="i <= currentIndex && !isTerminalBad ? 'bg-gold border-gold' : 'bg-transparent border-line-strong'"
+            :class="i <= currentIndex && !isTerminalBad ? 'bg-juice border-ink' : 'bg-transparent border-line-strong'"
           />
-          <div v-if="i < STAGES.length - 1" class="w-px grow min-h-[2.5rem]" :class="i < currentIndex && !isTerminalBad ? 'bg-gold' : 'bg-line'" />
+          <div v-if="i < STAGES.length - 1" class="w-px grow min-h-[2.5rem]" :class="i < currentIndex && !isTerminalBad ? 'bg-ink' : 'bg-line'" />
         </div>
         <div class="pb-8">
           <p class="text-sm" :class="i <= currentIndex && !isTerminalBad ? 'text-paper' : 'text-mute'">{{ LABELS[stage] }}</p>

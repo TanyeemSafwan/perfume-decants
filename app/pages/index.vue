@@ -1,27 +1,22 @@
 <script setup lang="ts">
 const config = useRuntimeConfig().public
 
-const { data } = await useFetch('/api/products', { query: { pageSize: 8 } })
+// One large card and eight small ones fill the grid exactly.
+const { data } = await useFetch('/api/products', { query: { pageSize: 9 } })
 const { data: collectionsData } = await useFetch('/api/collections')
 
-const unsplash = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`
-const heroPhoto = '1622618991746-fe6004db3a47'
-
 const promises = [
-  { icon: 'lucide:badge-check', title: 'Authentic bottles only', text: 'Poured from retail-bought originals' },
-  { icon: 'lucide:banknote', title: 'Cash on Delivery', text: 'No advance payment' },
-  { icon: 'lucide:phone-call', title: 'We call to confirm', text: 'Before anything ships' },
-  { icon: 'lucide:truck', title: 'Delivery in 2–4 days', text: 'Anywhere in Bangladesh' },
+  { title: 'Authentic bottles only', text: 'Poured from retail-bought originals' },
+  { title: 'Cash on Delivery', text: 'No advance payment' },
+  { title: 'We call to confirm', text: 'Before anything ships' },
+  { title: 'Delivery in 2–4 days', text: 'Anywhere in Bangladesh' },
 ]
 
 const steps = [
-  { icon: 'lucide:flask-conical', title: 'Pick your sizes', text: 'Choose a perfume and how many ml you want. Each one shows its own sizes and prices.' },
-  { icon: 'lucide:map-pin', title: 'Tell us where', text: 'Add your name, phone and address. No account needed, and we call to confirm.' },
-  { icon: 'lucide:package-check', title: 'Pay at the door', text: 'Your decants arrive in 2–4 days. Pay the courier in cash.' },
+  { title: 'Pick your sizes', text: 'Choose a perfume and how many ml you want. Each one shows its own sizes and prices.' },
+  { title: 'Tell us where', text: 'Add your name, phone and address. No account needed.' },
+  { title: 'Pay at the door', text: 'We call to confirm, then your decants arrive in 2–4 days. Pay the courier in cash.' },
 ]
-
-// One picture per collection tile, in the order the collections are sorted.
-const collectionPhotos = ['1458538977777-0549b2370168', '1594035910387-fea47794261f', '1608528577891-eb055944f2e7']
 
 useSeoMeta({
   title: `${config.storeName}: perfume decants by the ml, Cash on Delivery`,
@@ -35,136 +30,117 @@ useSeoMeta({
 
 <template>
   <div>
-    <!-- Hero -->
-    <section class="relative flex min-h-[560px] items-end bg-ink text-white md:min-h-[640px] md:items-center">
-      <img
-        :src="unsplash(heroPhoto, 1600)"
-        :srcset="`${unsplash(heroPhoto, 800)} 800w, ${unsplash(heroPhoto, 1600)} 1600w, ${unsplash(heroPhoto, 2400)} 2400w`"
-        sizes="100vw" alt="Perfume bottles catching warm afternoon light" fetchpriority="high"
-        class="absolute inset-0 h-full w-full object-cover"
-      >
-      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/10 md:bg-gradient-to-r md:from-black/80 md:via-black/45 md:to-transparent" />
-      <div class="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <div class="max-w-xl">
-          <h1 class="font-display text-5xl font-extrabold leading-[0.95] text-balance sm:text-7xl">Luxury perfume, by the millilitre</h1>
-          <p class="mt-5 max-w-md text-lg text-white/85">Wear Creed, Dior, Tom Ford and more before you spend on a full bottle. Authentic decants, delivered across Bangladesh.</p>
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <NuxtLink to="/perfumes" class="inline-flex min-h-[52px] items-center justify-center rounded-btn bg-white px-8 font-semibold text-ink hover:bg-surface">Shop perfumes</NuxtLink>
-            <NuxtLink to="/order" class="inline-flex min-h-[52px] items-center justify-center rounded-btn border border-white/70 px-8 font-semibold hover:bg-white/10">Quick order</NuxtLink>
+    <!-- Hero: the page takes the colour of the paper in the photograph, so the two run together. -->
+    <section class="relative overflow-hidden bg-paper-gold">
+      <div class="wrap relative z-10 pb-6 pt-12 sm:pt-16 lg:flex lg:min-h-[min(82svh,760px)] lg:items-center lg:py-16">
+        <div class="max-w-[42rem]">
+          <h1 class="font-display text-[2.5rem] leading-[1.02] text-balance sm:text-6xl xl:text-7xl">Wear the perfume before you buy the bottle</h1>
+          <p class="mt-6 max-w-md text-lg leading-snug">Creed, Dior, Tom Ford and more, poured from authentic bottles into vials from 1 ml.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <NuxtLink to="/perfumes" class="inline-flex min-h-[54px] items-center bg-ink px-8 font-semibold text-white transition-colors hover:bg-gold-soft">Shop perfumes</NuxtLink>
+            <NuxtLink to="/order" class="inline-flex min-h-[54px] items-center border border-ink px-8 font-semibold transition-colors hover:bg-ink hover:text-white">Quick order</NuxtLink>
           </div>
         </div>
       </div>
+      <img
+        :src="unsplash(photos.hero, 1600)"
+        :srcset="[800, 1200, 1600, 2400].map((w) => `${unsplash(photos.hero, w)} ${w}w`).join(', ')"
+        sizes="(min-width: 1024px) 72vw, 100vw" alt="Perfume bottles lying in warm sunlight" fetchpriority="high"
+        class="hero-photo aspect-[5/4] w-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[72%]"
+      >
     </section>
 
     <!-- Promises -->
-    <section class="border-b border-line bg-surface">
-      <ul class="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-7 sm:px-6 lg:grid-cols-4">
-        <li v-for="p in promises" :key="p.title" class="flex items-start gap-3">
-          <Icon :name="p.icon" class="mt-0.5 size-6 shrink-0" />
-          <div>
-            <p class="text-sm font-semibold">{{ p.title }}</p>
-            <p class="text-xs text-mute sm:text-sm">{{ p.text }}</p>
-          </div>
+    <section class="border-b border-line" aria-label="Why order here">
+      <ul class="wrap grid grid-cols-2 gap-x-6 gap-y-5 py-7 lg:grid-cols-4">
+        <li v-for="p in promises" :key="p.title">
+          <p class="font-semibold">{{ p.title }}</p>
+          <p class="text-sm text-mute">{{ p.text }}</p>
         </li>
       </ul>
     </section>
 
-    <!-- Best sellers -->
-    <section v-if="data?.items?.length" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-      <div class="mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-5xl">Popular perfumes</h2>
-        <p class="mt-3 text-mute">Try them in sizes from 1 ml.</p>
+    <!-- Popular -->
+    <section v-if="data?.items?.length" class="wrap py-16 sm:py-24">
+      <div class="mb-8 flex flex-col gap-4 sm:mb-10 lg:flex-row lg:items-end lg:justify-between">
+        <h2 class="font-display text-3xl leading-tight sm:text-5xl">Popular perfumes</h2>
+        <nav class="flex gap-6 text-sm font-medium" aria-label="Shop by">
+          <NuxtLink to="/perfumes?gender=men" class="link py-2">Men</NuxtLink>
+          <NuxtLink to="/perfumes?gender=women" class="link py-2">Women</NuxtLink>
+          <NuxtLink to="/perfumes?gender=unisex" class="link py-2">Unisex</NuxtLink>
+          <NuxtLink to="/perfumes" class="link py-2">View all</NuxtLink>
+        </nav>
       </div>
-      <div class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
-        <ProductCard v-for="p in data.items" :key="p.id" :product="p" />
-      </div>
-      <div class="mt-12 text-center">
-        <NuxtLink to="/perfumes" class="inline-flex min-h-[52px] items-center justify-center rounded-btn border border-ink px-8 font-semibold hover:bg-ink hover:text-white">View all perfumes</NuxtLink>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+        <ProductCard v-for="(p, i) in data.items" :key="p.id" :product="p" :large="i === 0" />
       </div>
     </section>
 
+    <SizeGuide />
+
     <!-- Collections -->
-    <section v-if="collectionsData?.items?.length" class="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
-      <h2 class="mb-8 text-center font-display text-3xl sm:text-5xl">Shop by collection</h2>
-      <div class="grid gap-4 md:grid-cols-3 md:gap-6">
+    <section v-if="collectionsData?.items?.length" class="wrap py-16 sm:py-24">
+      <h2 class="mb-8 font-display text-3xl leading-tight sm:mb-10 sm:text-5xl">Collections</h2>
+      <div class="grid gap-x-6 gap-y-10 md:grid-cols-4">
         <NuxtLink
           v-for="(c, i) in collectionsData.items" :key="c.slug" :to="`/collections/${c.slug}`"
-          class="group relative flex aspect-[4/3] items-end overflow-hidden rounded-card bg-ink text-white md:aspect-[3/4]"
+          class="group block" :class="i % 3 === 0 ? 'md:col-span-2' : ''"
         >
-          <img
-            :src="unsplash(collectionPhotos[i % collectionPhotos.length]!, 800)" alt="" loading="lazy"
-            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
-          >
-          <span class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-          <span class="relative block p-6">
-            <span class="block font-display text-2xl sm:text-3xl">{{ c.name }}</span>
-            <span class="mt-2 block text-sm text-white/80">{{ c.description }}</span>
-            <span class="mt-4 inline-block border-b border-white pb-0.5 text-sm font-semibold">Shop now</span>
-          </span>
+          <div class="aspect-[4/3] overflow-hidden bg-surface md:aspect-auto md:h-[clamp(320px,38vw,540px)]">
+            <img
+              :src="collectionPhoto(c, i, 1200)" :alt="`${c.name} collection`" loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
+            >
+          </div>
+          <h3 class="mt-4 text-xl font-medium underline-offset-4 group-hover:underline">{{ c.name }}</h3>
+          <p class="mt-1 max-w-sm text-mute">{{ c.description }}</p>
         </NuxtLink>
       </div>
     </section>
 
     <!-- About -->
-    <section class="bg-surface">
-      <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 md:grid-cols-2 md:gap-16">
-        <img
-          :src="unsplash('1624824022425-c40966b056da', 1200)" alt="A man's hand holding a black perfume bottle" loading="lazy"
-          class="aspect-[4/5] w-full rounded-card object-cover md:aspect-square"
-        >
-        <div>
-          <h2 class="font-display text-3xl leading-tight sm:text-5xl">About {{ config.storeName }}</h2>
-          <p class="mt-5 text-mute-strong">A full bottle is a big spend on a scent you have only tried for a minute at a counter. A decant lets you wear it for days, at work, in the heat, in the evening, and decide properly.</p>
-          <p class="mt-4 text-mute-strong">We source every bottle from verified retailers and decant by hand into clean, labelled vials. Most of our orders come through Facebook and Instagram, and this site lets you order with confidence and pay only when it reaches your door.</p>
-          <NuxtLink to="/p/about" class="mt-7 inline-flex items-center gap-2 text-sm font-semibold">More about us <Icon name="lucide:arrow-right" class="size-4" /></NuxtLink>
-        </div>
+    <section class="grid bg-surface md:grid-cols-2">
+      <img
+        :src="unsplash(photos.about, 1400)" alt="A man's hand holding a black perfume bottle" loading="lazy"
+        class="aspect-square h-full w-full object-cover md:aspect-auto md:min-h-[600px]"
+      >
+      <div class="flex max-w-[42rem] flex-col justify-center px-4 py-14 sm:px-8 md:px-12 lg:px-20">
+        <h2 class="font-display text-3xl leading-tight sm:text-5xl">Real bottles, filled by hand</h2>
+        <p class="mt-6 text-mute-strong sm:text-lg">A full bottle is a big spend on a scent you have only tried for a minute at a counter. A decant lets you live with it first.</p>
+        <p class="mt-4 text-mute-strong sm:text-lg">We source every bottle from verified retailers and decant by hand into clean, labelled vials. You pay only when it reaches your door.</p>
+        <NuxtLink to="/p/about" class="link mt-7 self-start py-1 font-semibold">About {{ config.storeName }}</NuxtLink>
       </div>
     </section>
 
-    <!-- How it works -->
-    <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-      <h2 class="mb-12 text-center font-display text-3xl sm:text-5xl">How ordering works</h2>
-      <ol class="grid gap-10 md:grid-cols-3">
-        <li v-for="(s, i) in steps" :key="s.title" class="text-center">
-          <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-ink text-white">
-            <Icon :name="s.icon" class="size-7" />
-          </span>
-          <h3 class="mt-5 font-display text-xl">{{ i + 1 }}. {{ s.title }}</h3>
-          <p class="mx-auto mt-2 max-w-xs text-sm text-mute">{{ s.text }}</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- FAQ -->
-    <section class="border-t border-line">
-      <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-        <h2 class="mb-8 text-center font-display text-3xl sm:text-5xl">Questions</h2>
-        <details v-for="f in faqs" :key="f.q" class="group border-b border-line">
-          <summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
-            {{ f.q }}
-            <Icon name="lucide:plus" class="size-5 shrink-0 transition-transform group-open:rotate-45" />
-          </summary>
-          <p class="pb-5 text-sm text-mute">{{ f.a }}</p>
-        </details>
+    <!-- Ordering and questions -->
+    <section class="wrap grid gap-x-20 gap-y-16 py-16 sm:py-24 lg:grid-cols-2">
+      <div>
+        <h2 class="font-display text-3xl leading-tight sm:text-4xl">How ordering works</h2>
+        <ol class="mt-8 border-t border-line">
+          <li v-for="(s, i) in steps" :key="s.title" class="grid grid-cols-[3rem_1fr] border-b border-line py-6">
+            <span class="font-display text-2xl leading-none" aria-hidden="true">{{ i + 1 }}</span>
+            <div>
+              <h3 class="text-lg font-semibold leading-none">{{ s.title }}</h3>
+              <p class="mt-2.5 text-mute">{{ s.text }}</p>
+            </div>
+          </li>
+        </ol>
       </div>
-    </section>
-
-    <!-- Help call to action -->
-    <section class="relative bg-ink text-white">
-      <img :src="unsplash('1592945403244-b3fbafd7f539', 1600)" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
-      <div class="absolute inset-0 bg-black/65" />
-      <div class="relative mx-auto max-w-2xl px-4 py-20 text-center sm:px-6 sm:py-28">
-        <h2 class="font-display text-3xl sm:text-5xl">Not sure what to try?</h2>
-        <p class="mt-4 text-white/85">Tell us what you usually wear and we will suggest a few decants.</p>
-        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <a v-if="config.messengerUrl" :href="config.messengerUrl" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-btn bg-white px-8 font-semibold text-ink hover:bg-surface">
-            <Icon name="lucide:message-circle" class="size-5" /> Message us
-          </a>
-          <a :href="`tel:${config.storePhone}`" class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-btn border border-white/70 px-8 font-semibold hover:bg-white/10">
-            <Icon name="lucide:phone" class="size-5" /> {{ config.storePhone }}
-          </a>
-        </div>
+      <div>
+        <h2 class="font-display text-3xl leading-tight sm:text-4xl">Common questions</h2>
+        <FaqList class="mt-8" />
       </div>
     </section>
   </div>
 </template>
+
+<style scoped>
+/* Mirrored so the empty sunlit paper sits behind the headline, then faded into the page colour. */
+.hero-photo {
+  scale: -1 1;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+}
+@media (min-width: 1024px) {
+  .hero-photo { mask-image: linear-gradient(to left, transparent, #000 45%); }
+}
+</style>

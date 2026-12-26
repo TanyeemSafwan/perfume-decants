@@ -29,13 +29,13 @@ const phoneError = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <AppField label="Full Name" required>
+  <div class="space-y-5">
+    <AppField label="Full name" required>
       <AppInput v-model="form.name" placeholder="e.g. Rahim Uddin" autocomplete="name" />
     </AppField>
 
-    <div class="grid grid-cols-2 gap-3">
-      <AppField label="Phone Number" required :error="phoneError" hint="We'll call to confirm before shipping">
+    <div class="grid gap-4 sm:grid-cols-2 sm:gap-3">
+      <AppField label="Phone number" required :error="phoneError" hint="We'll call to confirm before shipping">
         <AppInput
           v-model="form.phone" type="tel" inputmode="numeric" autocomplete="tel"
           placeholder="01XXXXXXXXX" :error="!!phoneError"
@@ -48,27 +48,27 @@ const phoneError = computed(() => {
 
     <div class="grid grid-cols-2 gap-3">
       <AppField label="Division" required>
-        <select v-model="form.division" class="w-full bg-white border border-line rounded-btn px-4 py-3 text-paper outline-none focus:border-gold min-h-[44px]">
+        <select v-model="form.division" class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper outline-none focus:border-ink min-h-[50px]">
           <option value="" disabled>Select division</option>
           <option v-for="d in divisions" :key="d" :value="d">{{ d }}</option>
         </select>
       </AppField>
       <AppField label="District" required>
-        <select v-model="form.district" :disabled="!form.division" class="w-full bg-white border border-line rounded-btn px-4 py-3 text-paper outline-none focus:border-gold min-h-[44px] disabled:opacity-50">
+        <select v-model="form.district" :disabled="!form.division" class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper outline-none focus:border-ink min-h-[50px] disabled:opacity-50">
           <option value="" disabled>Select district</option>
           <option v-for="d in districts" :key="d" :value="d">{{ d }}</option>
         </select>
       </AppField>
     </div>
 
-    <AppField label="Area / Thana" required>
+    <AppField label="Area or thana" required>
       <AppInput v-model="form.area" placeholder="e.g. Mirpur 10" autocomplete="address-level2" />
     </AppField>
 
-    <AppField label="Street Address" required>
+    <AppField label="Street address" required>
       <textarea
         v-model="form.address" rows="2" placeholder="House, road, block…" autocomplete="street-address"
-        class="w-full bg-white border border-line rounded-btn px-4 py-3 text-paper placeholder:text-mute/60 outline-none focus:border-gold"
+        class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper placeholder:text-mute/80 outline-none focus:border-ink"
       />
     </AppField>
 
@@ -76,10 +76,10 @@ const phoneError = computed(() => {
       <AppInput v-model="form.landmark" placeholder="e.g. Near City Bank" />
     </AppField>
 
-    <AppField label="Order Note (optional)">
+    <AppField label="Order note (optional)">
       <textarea
         v-model="form.note" rows="2" placeholder="Anything we should know?"
-        class="w-full bg-white border border-line rounded-btn px-4 py-3 text-paper placeholder:text-mute/60 outline-none focus:border-gold"
+        class="w-full bg-white border border-line-strong rounded-btn px-4 py-3 text-paper placeholder:text-mute/80 outline-none focus:border-ink"
       />
     </AppField>
   </div>

@@ -15,12 +15,19 @@ useSeoMeta({ title: () => collection.value?.name })
 </script>
 
 <template>
-  <div v-if="collection" class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-    <h1 class="font-display text-3xl sm:text-4xl text-paper mb-2">{{ collection.name }}</h1>
-    <p class="text-sm text-mute mb-8">{{ collection.description }}</p>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8">
-      <ProductCard v-for="p in productsData?.items" :key="p.id" :product="p" />
+  <div v-if="collection">
+    <section class="grid bg-surface md:grid-cols-2">
+      <div class="order-last flex flex-col justify-center px-4 py-10 sm:px-8 md:order-first md:py-16 xl:pl-[max(2rem,calc((100vw-84rem)/2+2rem))]">
+        <h1 class="font-display text-4xl leading-[1.05] text-balance sm:text-6xl">{{ collection.name }}</h1>
+        <p class="mt-5 max-w-md text-lg text-mute-strong">{{ collection.description }}</p>
+      </div>
+      <img :src="collectionPhoto(collection, 0, 1400)" alt="" class="aspect-[16/10] h-full w-full object-cover md:aspect-auto md:h-[460px]">
+    </section>
+    <div class="wrap py-12 sm:py-16">
+      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+        <ProductCard v-for="p in productsData?.items" :key="p.id" :product="p" />
+      </div>
+      <p v-if="productsData?.items.length === 0" class="py-16 text-center text-mute">No perfumes in this collection yet.</p>
     </div>
-    <p v-if="productsData?.items.length === 0" class="text-center text-mute py-16">No perfumes in this collection yet.</p>
   </div>
 </template>
