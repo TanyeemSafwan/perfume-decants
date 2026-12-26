@@ -106,7 +106,7 @@ useHead(() => ({
 
         <div class="mt-5 hidden gap-3 sm:grid sm:grid-cols-2">
           <AppButton size="lg" :disabled="!selectedVariant" @click="addToCart">
-            <Icon :name="added ? 'lucide:check' : 'lucide:shopping-bag'" class="size-5" />
+            <Icon :key="String(added)" :name="added ? 'lucide:check' : 'lucide:shopping-bag'" class="size-5" :class="added ? 'pop' : ''" />
             {{ added ? 'Added to bag' : 'Add to bag' }}
           </AppButton>
           <AppButton size="lg" variant="secondary" :disabled="!selectedVariant" @click="buyNow">Buy now</AppButton>
@@ -143,7 +143,7 @@ useHead(() => ({
       <div class="wrap py-16 sm:py-20">
         <h2 class="mb-8 font-display text-3xl leading-tight sm:text-4xl">More from {{ product.brand }}</h2>
         <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-          <ProductCard v-for="p in related" :key="p.id" :product="p" />
+          <ProductCard v-for="(p, i) in related" :key="p.id" v-reveal="i % 4" :product="p" />
         </div>
       </div>
     </section>
@@ -155,7 +155,7 @@ useHead(() => ({
         <PriceTag :poisha="selectedVariant.price * qty" size="md" />
       </div>
       <AppButton size="lg" class="grow" :disabled="!selectedVariant" @click="addToCart">
-        <Icon :name="added ? 'lucide:check' : 'lucide:shopping-bag'" class="size-5" />
+        <Icon :key="String(added)" :name="added ? 'lucide:check' : 'lucide:shopping-bag'" class="size-5" :class="added ? 'pop' : ''" />
         {{ added ? 'Added' : 'Add to bag' }}
       </AppButton>
     </div>

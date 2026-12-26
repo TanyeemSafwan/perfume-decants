@@ -20,7 +20,7 @@ const isActive = (gender: string) => route.path === '/perfumes' && String(route.
 
 <template>
   <header class="sticky top-0 z-40 h-16 border-b border-line bg-bg">
-    <div class="wrap flex h-full items-center">
+    <div class="wrap relative flex h-full items-center">
       <button
         type="button" aria-label="Open menu" :aria-expanded="menuOpen"
         class="-ml-3 flex size-11 items-center justify-center lg:hidden"
@@ -34,9 +34,9 @@ const isActive = (gender: string) => route.path === '/perfumes' && String(route.
       <nav class="ml-12 hidden h-full gap-8 lg:flex" aria-label="Shop">
         <NuxtLink
           v-for="link in shopLinks" :key="link.to" :to="link.to"
-          class="flex items-center border-b-2 pt-0.5 text-sm font-medium transition-colors"
+          class="nav-link flex items-center text-sm font-medium"
           active-class="" exact-active-class=""
-          :class="isActive(link.gender) ? 'border-ink' : 'border-transparent hover:border-juice'"
+          :class="isActive(link.gender) ? 'is-active' : ''"
         >{{ link.label }}</NuxtLink>
       </nav>
 
@@ -44,19 +44,17 @@ const isActive = (gender: string) => route.path === '/perfumes' && String(route.
         <nav class="mr-4 hidden h-full gap-8 lg:flex" aria-label="Orders">
           <NuxtLink
             v-for="link in helpLinks" :key="link.to" :to="link.to"
-            class="flex items-center border-b-2 border-transparent pt-0.5 text-sm font-medium transition-colors hover:border-juice"
-            active-class="!border-ink"
+            class="nav-link flex items-center text-sm font-medium"
+            active-class="is-active"
           >{{ link.label }}</NuxtLink>
         </nav>
-        <NuxtLink to="/perfumes#search" aria-label="Search perfumes" class="flex size-11 items-center justify-center hover:bg-surface">
-          <Icon name="lucide:search" class="size-5" />
-        </NuxtLink>
-        <button type="button" aria-label="Open bag" class="relative -mr-3 flex size-11 items-center justify-center hover:bg-surface" @click="cartOpen.open()">
+        <HeaderSearch />
+        <button type="button" aria-label="Open bag" class="press relative -mr-3 flex size-11 items-center justify-center hover:bg-surface" @click="cartOpen.open()">
           <Icon name="lucide:shopping-bag" class="size-5" />
           <ClientOnly>
             <span
-              v-if="cart.itemCount > 0"
-              class="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-juice px-1 text-[11px] font-semibold leading-none"
+              v-if="cart.itemCount > 0" :key="cart.itemCount"
+              class="pop absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-juice px-1 text-[11px] font-semibold leading-none"
             >{{ cart.itemCount > 9 ? '9+' : cart.itemCount }}</span>
           </ClientOnly>
         </button>

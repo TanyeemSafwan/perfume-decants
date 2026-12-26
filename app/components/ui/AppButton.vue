@@ -32,28 +32,10 @@ const sizes: Record<string, string> = {
   <button
     :type="type"
     :disabled="disabled || loading"
-    class="btn-step inline-flex items-center justify-center gap-2 font-semibold rounded-btn disabled:opacity-40 disabled:cursor-not-allowed"
+    class="press inline-flex items-center justify-center gap-2 font-semibold rounded-btn disabled:opacity-40 disabled:cursor-not-allowed"
     :class="[variants[variant], sizes[size], block ? 'w-full' : '']"
   >
     <Icon v-if="loading" name="lucide:loader-2" class="animate-spin size-4" />
     <slot />
   </button>
 </template>
-
-<style scoped>
-/* Button hover/press, as the house motion system specifies: step 1px up on
-   hover, sink 1px below rest and scale .985 on press — nothing else moves. */
-.btn-step {
-  transition: transform 150ms cubic-bezier(.2,.8,.2,1), background-color 150ms, border-color 150ms, color 150ms;
-}
-.btn-step:hover {
-  transform: translateY(-1px);
-}
-.btn-step:active {
-  transform: translateY(1px) scale(.985);
-  transition-duration: 90ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn-step, .btn-step:hover, .btn-step:active { transform: none; transition: background-color 150ms, border-color 150ms, color 150ms; }
-}
-</style>

@@ -5,7 +5,7 @@ const sizes = [1, 3, 5, 10]
 <template>
   <section class="bg-cognac text-white">
     <div class="wrap grid items-end gap-x-16 gap-y-12 py-16 sm:py-24 lg:grid-cols-[5fr_7fr]">
-      <div class="lg:self-center">
+      <div v-reveal class="lg:self-center">
         <h2 class="font-display text-3xl leading-tight text-balance sm:text-5xl">How long does 3 ml last?</h2>
         <p class="mt-5 max-w-md text-white/75 sm:text-lg">About a week of daily wear. That is enough to try a perfume at work, on a hot afternoon and on an evening out before you spend on the full bottle.</p>
         <p class="mt-5 text-sm text-white/60">Based on 4 sprays a day, at about 0.1 ml a spray.</p>

@@ -23,10 +23,6 @@ watch(search, (v) => {
 watch(() => value('search'), (v) => { if (v !== search.value.trim()) search.value = v })
 onUnmounted(() => clearTimeout(typing))
 
-const searchBox = ref<HTMLInputElement>()
-watch(() => route.hash, (h) => { if (h === '#search') searchBox.value?.focus() })
-onMounted(() => { if (route.hash === '#search') searchBox.value?.focus() })
-
 const query = computed(() => ({
   search: value('search') || undefined,
   sort: sort.value || undefined,
@@ -75,16 +71,16 @@ useSeoMeta({ title: () => title.value, description: 'Browse our full range of au
       </aside>
 
       <div>
-        <div id="search" class="mb-8 flex scroll-mt-24 gap-3">
+        <div class="mb-8 flex gap-3">
           <label class="relative grow">
             <span class="sr-only">Search perfumes or brands</span>
             <Icon name="lucide:search" class="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-mute" />
             <input
-              ref="searchBox" v-model="search" type="search" placeholder="Search perfumes or brands"
+              v-model="search" type="search" placeholder="Search perfumes or brands"
               class="min-h-[50px] w-full border border-line-strong bg-white py-3 pl-12 pr-4 outline-none placeholder:text-mute focus:border-ink"
             >
           </label>
-          <button type="button" class="flex min-h-[50px] items-center gap-2 border border-line-strong px-4 font-medium lg:hidden" @click="filtersOpen = true">
+          <button type="button" class="press flex min-h-[50px] items-center gap-2 border border-line-strong px-4 font-medium lg:hidden" @click="filtersOpen = true">
             <Icon name="lucide:sliders-horizontal" class="size-5" />
             <span class="sr-only sm:not-sr-only">Filters</span>
             <span v-if="activeFilters" class="flex size-5 items-center justify-center rounded-full bg-juice text-xs font-semibold">{{ activeFilters }}</span>
@@ -99,7 +95,7 @@ useSeoMeta({ title: () => title.value, description: 'Browse our full range of au
           <p class="mt-1 text-mute">Check your connection, then reload the page.</p>
         </div>
         <div v-else-if="data?.items?.length" class="grid grid-cols-2 gap-x-4 gap-y-10 transition-opacity sm:gap-x-6 md:grid-cols-3" :class="pending ? 'opacity-50' : ''">
-          <ProductCard v-for="p in data.items" :key="p.id" :product="p" />
+          <ProductCard v-for="(p, i) in data.items" :key="p.id" v-reveal="i % 3" :product="p" />
         </div>
         <div v-else-if="!pending" class="py-20 text-center">
           <p class="text-lg font-medium">No perfumes match</p>

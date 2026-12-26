@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// A large card fills a two-by-two block, so its picture stretches to match its neighbours.
 const props = defineProps<{ product: any; large?: boolean }>()
 const { formatMoney } = useMoney()
 
@@ -9,7 +10,6 @@ const family = computed(() => scentFamily(props.product.notes))
 </script>
 
 <template>
-  <!-- A large card fills a two-by-two block, so its picture stretches to match its neighbours. -->
   <NuxtLink :to="`/perfumes/${product.slug}`" class="group flex min-w-0 flex-col" :class="large ? 'col-span-2 lg:row-span-2' : ''">
     <PerfumeArt
       class="[&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out motion-safe:group-hover:[&_img]:scale-[1.03]"

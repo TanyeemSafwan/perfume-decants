@@ -104,11 +104,11 @@ useSeoMeta({
       </div>
       <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-1">
         <button
-          class="min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium transition-colors" :class="!activeBrand ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
+          class="press min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium" :class="!activeBrand ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
           @click="activeBrand = ''"
         >All brands</button>
         <button
-          v-for="b in brands" :key="b" class="min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium transition-colors"
+          v-for="b in brands" :key="b" class="press min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-medium"
           :class="activeBrand === b ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
           @click="activeBrand = b"
         >{{ b }}</button>

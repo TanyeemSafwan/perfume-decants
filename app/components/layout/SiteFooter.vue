@@ -11,16 +11,16 @@ const columns = [
 
 <template>
   <footer class="mt-auto bg-cognac text-white">
-    <div class="wrap flex flex-col gap-8 py-14 sm:py-20 lg:flex-row lg:items-end lg:justify-between">
+    <div v-reveal class="wrap flex flex-col gap-8 py-14 sm:py-20 lg:flex-row lg:items-end lg:justify-between">
       <div>
         <h2 class="font-display text-3xl leading-tight sm:text-5xl">Not sure what to try?</h2>
         <p class="mt-4 max-w-md text-white/75">Tell us what you usually wear and we will suggest a few decants.</p>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row">
-        <a v-if="config.messengerUrl" :href="config.messengerUrl" target="_blank" rel="noopener" class="inline-flex min-h-[54px] items-center justify-center gap-2 bg-juice px-7 font-semibold text-ink transition-colors hover:bg-white">
+        <a v-if="config.messengerUrl" :href="config.messengerUrl" target="_blank" rel="noopener" class="press inline-flex min-h-[54px] items-center justify-center gap-2 bg-juice px-7 font-semibold text-ink hover:bg-white">
           <Icon name="lucide:message-circle" class="size-5" /> Message us
         </a>
-        <a :href="`tel:${config.storePhone}`" class="inline-flex min-h-[54px] items-center justify-center gap-2 border border-white/40 px-7 font-semibold transition-colors hover:border-white">
+        <a :href="`tel:${config.storePhone}`" class="press inline-flex min-h-[54px] items-center justify-center gap-2 border border-white/40 px-7 font-semibold hover:border-white">
           <Icon name="lucide:phone" class="size-5" /> {{ config.storePhone }}
         </a>
       </div>

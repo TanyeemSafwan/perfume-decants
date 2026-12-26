@@ -58,7 +58,7 @@ function decVariant(variant: any) {
             class="inline-flex items-stretch border transition-colors"
             :class="qtyFor(v.id) > 0 ? 'border-ink bg-juice' : 'border-line-strong bg-white hover:border-ink'"
           >
-            <button type="button" class="min-h-[44px] px-3 text-sm" :aria-label="`Add ${v.sizeMl} ml of ${product.name}, ${formatMoney(v.price)}`" @click="toggleVariant(v)">
+            <button type="button" class="press min-h-[44px] px-3 text-sm" :aria-label="`Add ${v.sizeMl} ml of ${product.name}, ${formatMoney(v.price)}`" @click="toggleVariant(v)">
               <span class="font-semibold">{{ v.sizeMl }} ml</span> {{ formatMoney(v.price) }}
             </button>
             <template v-if="qtyFor(v.id) > 0">
@@ -71,7 +71,7 @@ function decVariant(variant: any) {
       </div>
     </div>
 
-    <div v-if="expanded" class="mt-5 sm:pl-[7.75rem]">
+    <div v-if="expanded" class="enter mt-5 sm:pl-[7.75rem]">
       <p v-if="product.shortDescription" class="mb-4 text-mute-strong">{{ product.shortDescription }}</p>
       <NotesPyramid v-if="product.notes" :notes="product.notes" />
       <NuxtLink :to="`/perfumes/${product.slug}`" class="link mt-3 inline-block py-2 text-sm font-medium">Full details</NuxtLink>

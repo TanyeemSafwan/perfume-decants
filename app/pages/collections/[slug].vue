@@ -25,7 +25,7 @@ useSeoMeta({ title: () => collection.value?.name })
     </section>
     <div class="wrap py-12 sm:py-16">
       <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
-        <ProductCard v-for="p in productsData?.items" :key="p.id" :product="p" />
+        <ProductCard v-for="(p, i) in productsData?.items" :key="p.id" v-reveal="i % 4" :product="p" />
       </div>
       <p v-if="productsData?.items.length === 0" class="py-16 text-center text-mute">No perfumes in this collection yet.</p>
     </div>

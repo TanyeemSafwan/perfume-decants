@@ -28,6 +28,9 @@
   --font-display: "Zalando Sans Expanded", "Anek Bangla", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Zalando Sans", "Anek Bangla", ui-sans-serif, system-ui, sans-serif;
 
+  /* One curve for everything that moves: quick to start, soft to land. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
   --radius-card: 0px;
   --radius-btn: 0px;
 }
@@ -59,10 +62,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+  .press:active { scale: 1 !important; }
 }
 
 @layer components {
@@ -89,6 +95,66 @@ body {
     text-underline-offset: 0.3em;
   }
   .link:hover { text-decoration-thickness: 2px; }
+
+  /* Buttons give slightly under the finger. */
+  .press {
+    transition: scale 160ms var(--ease-out-soft), background-color 180ms, border-color 180ms, color 180ms;
+  }
+  .press:active:not(:disabled) { scale: 0.98; }
+
+  /* Header links: the underline draws from the left. */
+  .nav-link { position: relative; }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background-color: var(--color-juice);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms var(--ease-out-soft), background-color 180ms;
+  }
+  .nav-link:hover::after { transform: scaleX(1); }
+  .nav-link.is-active::after { transform: scaleX(1); background-color: var(--color-ink); }
+}
+
+/* First screen: lines arrive one after another. Set --i to the place in the order. */
+.enter {
+  animation: enter 620ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* Small pieces that appear in response to a tap. */
+.pop { animation: pop 260ms var(--ease-out-soft); }
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.7); }
+}
+
+/* Driven by v-reveal (plugins/reveal.ts). */
+[data-reveal="wait"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal="in"] {
+  transition: opacity 600ms var(--ease-out-soft), transform 600ms var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+@media print {
+  [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* Fields get a soft amber ring that fades in. */
+input:not([type="checkbox"], [type="radio"]), select, textarea {
+  transition: border-color 180ms, box-shadow 180ms;
+}
+input:not([type="checkbox"], [type="radio"]):focus, select:focus, textarea:focus {
+  /* Transparent rather than none, so high-contrast mode still draws it. */
+  outline-color: transparent;
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-juice) 45%, transparent);
 }
 
 /* Safe-area padding helper for sticky bottom bars on iPhone. */

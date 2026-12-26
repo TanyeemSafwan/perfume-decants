@@ -13,7 +13,7 @@ const largest = computed(() => Math.max(...available.value.map((v) => v.sizeMl))
     <button
       v-for="v in available" :key="v.id"
       type="button" :aria-pressed="modelValue === v.id"
-      class="relative flex min-h-[96px] flex-col items-start justify-between border p-3 pr-7 text-left transition-colors"
+      class="relative flex min-h-[96px] flex-col items-start justify-between border p-3 pr-7 text-left press"
       :class="modelValue === v.id ? 'border-ink bg-ink text-white' : 'border-line-strong hover:border-ink'"
       @click="emit('update:modelValue', v.id)"
     >

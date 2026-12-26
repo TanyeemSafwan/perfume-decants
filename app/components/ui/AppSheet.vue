@@ -45,12 +45,12 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.fade-enter-active, .fade-leave-active { transition: opacity 200ms ease; }
+.fade-enter-active, .fade-leave-active { transition: opacity 220ms ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 
-.slide-right-enter-active, .slide-right-leave-active { transition: transform 200ms ease; }
+.slide-right-enter-active, .slide-up-enter-active { transition: transform 320ms var(--ease-out-soft); }
+.slide-right-leave-active, .slide-up-leave-active { transition: transform 180ms ease-in; }
 .slide-right-enter-from, .slide-right-leave-to { transform: translateX(100%); }
 
-.slide-up-enter-active, .slide-up-leave-active { transition: transform 200ms ease; }
 .slide-up-enter-from, .slide-up-leave-to { transform: translateY(100%); }
 </style>
